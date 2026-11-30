@@ -92,3 +92,10 @@ export const LOOKING_FOR = [
   { title: 'Clinical and legal advisers', text: 'To keep the design honest about care and about the law.' },
   { title: 'Technical talent', text: 'Engineers who care about safe, auditable systems.' },
 ]
+
+export const PROBLEM = [
+  { title: 'Separate systems, owned by different organisations' },
+  { title: 'No shared view of a patient’s history' },
+  { title: 'Different formats and identifiers in each system' },
+  { title: 'Patients left to carry the gaps themselves' },
+]
