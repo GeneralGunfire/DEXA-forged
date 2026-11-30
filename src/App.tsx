@@ -4,6 +4,9 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 import Landing from './pages/Landing'
 
+// The public marketing site: its own download, and it never waits for (or touches) the Forged sign-in check.
+const Site = lazy(() => import('./site/Site'))
+
 // New Forge and its sign-in page are only downloaded when needed. The old workspace (src/pages/app) stays in the
 // repository but is no longer routed: its old addresses redirect to the matching New Forge page.
 const NewForge = lazy(() => import('./new/NewForge'))
@@ -31,7 +34,7 @@ function OldApp() {
   return <Navigate to={to} replace />
 }
 
-export default function App() {
+function ForgedApp() {
   const [session, setSession] = useState<Session | null>(null)
   const [checking, setChecking] = useState(true)
 
@@ -48,8 +51,7 @@ export default function App() {
 
   const signIn = <Navigate to="/login" replace />
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
         {/* "/" is the app: signed in goes to New Forge, signed out goes to the sign-in page */}
         <Route path="/" element={<Navigate to={session ? '/new' : '/login'} replace />} />
         {/* the old landing page, kept but not linked from anywhere */}
@@ -58,6 +60,17 @@ export default function App() {
         <Route path="/new/*" element={session ? <Suspense fallback={null}><NewForge session={session} /></Suspense> : signIn} />
         <Route path="/app/*" element={session ? <OldApp /> : signIn} />
         <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* the public site shows first; the Forged app (login, /new, /app) lives under every other address */}
+        <Route path="/" element={<Suspense fallback={null}><Site /></Suspense>} />
+        <Route path="*" element={<ForgedApp />} />
       </Routes>
     </BrowserRouter>
   )
