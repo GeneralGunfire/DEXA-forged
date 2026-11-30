@@ -1,9 +1,7 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import './site.css'
 
-const Scene3D = lazy(() => import('./Scene3D'))
 // While the new look is reviewed, only the hero and the problem section are shown. Set to false to show the whole page.
 const PREVIEW = true
 import {
@@ -99,108 +97,66 @@ function GatewayGraphic() {
   )
 }
 
-function Hero() {
-  return (
-    <section className="mk-hero" id="top">
-      <div className="mk-wrap">
-        <div className="mk-hero-img">
-          <img src="/site/ambulance.webp" alt="An ambulance seen from above on a tree-lined road, with paramedics beside a stretcher" width={1600} height={810} {...{ fetchpriority: 'high' }} />
-          <div className="mk-hero-card">
-            <h1>The infrastructure behind better health.</h1>
-            <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
-            <div className="mk-cta">
-              <a href="#how" className="mk-btn mk-btn-primary mk-btn-lg">See how it works</a>
-              <a href="#contact" className="mk-btn mk-btn-outline mk-btn-lg">Get in touch</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
 
+const DEPTH_SYSTEMS = ['Private hospitals', 'Provincial systems', 'Clinics', 'Medical schemes', 'Laboratories', 'Registries']
+const DEPTH_DOWN = 2
 
-const STAGES = [
-  { from: 0 },
-  { from: 0.2, title: 'Health records sit in separate systems.', text: 'Private hospitals, provincial systems, clinics, schemes, laboratories and registries. Different formats. Different identifiers. Each one owned by someone else.' },
-  { from: 0.5, title: 'One gateway connects them.', text: 'Every system stays where it is. DEXA fetches live, with consent, and keeps no central copy.' },
-  { from: 0.78, title: 'One consented view for the doctor.', text: 'If a source cannot be reached, the view says so. Illustration only: DEXA is built and tested against simulated sources.' },
-]
-const stageAt = (p: number) => STAGES.reduce((acc, st, i) => (p >= st.from ? i : acc), 0)
-
-/** The 3D hero. The section is tall and its stage is pinned; scrolling drives the scene. */
-function ScrollHero() {
-  const outer = useRef<HTMLElement>(null)
-  const progress = useRef(0)
-  const [stage, setStage] = useState(0)
-  const [active, setActive] = useState(true)
-  const [mode, setMode] = useState<'3d' | 'static'>('3d')
-
+/** The hero: three physical layers in CSS 3D. Separate systems at the bottom, one gateway above them, the doctor view on top. */
+function DepthHero() {
+  const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    let gl = false
-    try { const c = document.createElement('canvas'); gl = !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { /* no webgl */ }
-    if (!gl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) setMode('static')
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => { el.style.setProperty('--rx', `${58 - y * 7}deg`); el.style.setProperty('--rz', `${-38 + x * 10}deg`) })
+    }
+    const leave = () => { el.style.removeProperty('--rx'); el.style.removeProperty('--rz') }
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerleave', leave)
+    return () => { cancelAnimationFrame(raf); el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave) }
   }, [])
 
-  useEffect(() => {
-    if (mode !== '3d') return
-    const el = outer.current
-    if (!el) return
-    const onScroll = () => {
-      const r = el.getBoundingClientRect()
-      const total = r.height - window.innerHeight
-      const p = Math.min(1, Math.max(0, total > 0 ? -r.top / total : 0))
-      progress.current = p
-      setStage(prev => { const n = stageAt(p); return n === prev ? prev : n })
-      setActive(r.bottom > 0 && r.top < window.innerHeight)
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
-  }, [mode])
-
-  if (mode === 'static') return <Hero />
-
-  const st = STAGES[stage]
   return (
-    <section ref={outer} className="mk-scrollhero" id="top" aria-label="DEXA connects separate health systems">
-      <div className="mk-stage">
-        <Suspense fallback={null}>
-          <div className="mk-canvas"><Scene3D progress={progress} active={active} /></div>
-        </Suspense>
-        <div className="mk-scrim" aria-hidden="true" />
-        <div className="mk-wrap mk-stage-in">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={stage}
-              className="mk-caption"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
-            >
-              {stage === 0 ? (
-                <>
-                  <h1>The infrastructure behind better health.</h1>
-                  <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
-                  <div className="mk-cta">
-                    <a href="#how" className="mk-btn mk-btn-primary mk-btn-lg">See how it works</a>
-                    <a href="#contact" className="mk-btn mk-btn-outline mk-btn-lg">Get in touch</a>
+    <section className="mk-dh" id="top">
+      <div className="mk-wrap mk-dh-in">
+        <div className="mk-dh-text">
+          <h1>The infrastructure behind better health.</h1>
+          <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
+          <div className="mk-cta">
+            <a href="#contact" className="mk-btn mk-btn-primary mk-btn-lg">Get in touch</a>
+            <a href="#how" className="mk-btn mk-btn-outline mk-btn-lg">See how it works</a>
+          </div>
+        </div>
+        <div className="mk-depth" ref={ref} role="img" aria-label="Illustration: six separate health systems sit on the bottom layer, one DEXA gateway connects them above, and a doctor view on top shows one consented view. One clinic is shown as not reachable.">
+          <div className="mk-scale">
+            <div className="mk-scene">
+              <div className="mk-shadow" />
+              <div className="mk-plate">
+                <svg className="mk-lines" viewBox="0 0 520 510" aria-hidden="true">
+                  {[85, 255, 425].map(y => (
+                    <g key={y}>
+                      <path d={`M210 ${y} C 240 ${y}, 240 255, 260 255`} />
+                      <path d={`M310 ${y} C 280 ${y}, 280 255, 260 255`} />
+                    </g>
+                  ))}
+                </svg>
+                {DEPTH_SYSTEMS.map((n, i) => (
+                  <div key={n} className={`mk-sys ${i % 2 ? 'r' : 'l'} row${Math.floor(i / 2)} ${i === DEPTH_DOWN ? 'down' : ''}`}>
+                    <b>{n}</b>
+                    <small>{i === DEPTH_DOWN ? 'Not reachable' : 'Own format, own identifiers'}</small>
                   </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="mk-caption-h">{st.title}</h2>
-                  <p className="mk-lead">{st.text}</p>
-                </>
-              )}
-            </motion.div>
-          </AnimatePresence>
-          <ol className="mk-rail" aria-hidden="true">
-            {STAGES.map((_, i) => <li key={i} className={i === stage ? 'on' : i < stage ? 'past' : ''} />)}
-          </ol>
-          {stage === 0 && <p className="mk-scrollhint" aria-hidden="true">Scroll</p>}
+                ))}
+              </div>
+              <span className="mk-post" aria-hidden="true" />
+              <div className="mk-gate"><img src="/site/dexa-logo.webp" alt="" width={640} height={135} /><small>Gateway</small></div>
+              <div className="mk-top"><DoctorMock /></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -487,9 +443,9 @@ export default function Site() {
       <a href="#main" className="mk-skip">Skip to content</a>
       <Header />
       <main id="main">
-        <ScrollHero />
-        <Problem />
+        <DepthHero />
         {!PREVIEW && <>
+          <Problem />
           <Solution />
           <How />
           <Matters />
