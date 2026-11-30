@@ -194,3 +194,13 @@ html.mk-page body { background: #fff; }
 .mk-hero-copy .mk-bigcta { margin-top: .5rem; }
 .mk-hero-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 28px; }
 .mk-facts { margin-top: 3.5rem; border-top: 1px solid #d4d4d8; padding-top: 2.5rem; } @media (min-width: 1000px) { .mk-facts { margin-top: 5rem; } }
+
+/* ===== Hero title: weight contrast, sized so "infrastructure" always fits its column ===== */
+@media (min-width: 1000px) { .mk-split-hero { grid-template-columns: 1.1fr 1fr; gap: 4rem; } }
+.mk-split-hero > * { min-width: 0; }
+.mk-hero-copy h1 { max-width: none; font-size: clamp(2.5rem, 4.4vw, 4.2rem); line-height: 1.04; letter-spacing: -0.045em; text-wrap: balance; }
+.mk-h1-a, .mk-h1-b { display: block; }
+.mk-h1-a { font-weight: 600; color: var(--ink); }
+.mk-h1-b { font-weight: 300; color: #52525b; letter-spacing: -0.04em; }
+.mk-hero-copy { gap: 2rem; }
+.mk-hero-copy .mk-lead { font-size: 1.25rem; max-width: 24rem; }

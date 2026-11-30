@@ -92,7 +92,7 @@ function Hero() {
       <div className="mk-shell">
         <div className="mk-split-hero">
           <div className="mk-hero-copy">
-            <h1>The infrastructure behind better health.</h1>
+            <h1><span className="mk-h1-a">The infrastructure</span> <span className="mk-h1-b">behind better health.</span></h1>
             <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
             <a href="#contact" className="mk-bigcta">Get in touch</a>
           </div>
