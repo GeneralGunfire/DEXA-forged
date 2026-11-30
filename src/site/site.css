@@ -268,3 +268,22 @@ html.mk-page body { margin: 0; min-height: 100vh; }
   .mk-steps li > .mk-reveal::before, .mk-bignum::before { transition: none; transform: none !important; }
   .mk-media img, .mk-feat-img img, .mk-vision > img { transition: none; transform: none !important; }
 }
+
+/* ===== Sticky fix: only the viewport scrolls, so the header can stick ===== */
+html.mk-page { overflow: visible; height: auto; }
+html.mk-page body, html.mk-page #root { overflow: visible; height: auto; }
+
+/* ===== Nav restyled: a floating glass pill, always on screen ===== */
+.mk-header { position: sticky; top: 0; z-index: 60; padding: .75rem 0 0; }
+.mk-bar { height: 3.6rem; padding: 0 .5rem 0 1.5rem; border-radius: 999px; background: rgba(255,255,255,.82); -webkit-backdrop-filter: saturate(160%) blur(14px); backdrop-filter: saturate(160%) blur(14px); border: 1px solid rgba(0,0,0,.08); box-shadow: 0 8px 28px -18px rgba(0,0,0,.3); }
+.mk-bar.scrolled { background: rgba(255,255,255,.93); box-shadow: 0 16px 40px -20px rgba(0,0,0,.45); }
+.mk-nav { gap: .1rem; }
+.mk-nav a { font-size: .95rem; font-weight: 500; padding: .5rem .9rem; color: #52525b; transition: background-color 180ms var(--ease), color 180ms var(--ease); }
+.mk-nav a:hover { color: var(--ink); background: #f1f1f3; }
+.mk-nav a[aria-current] { background: var(--ink); color: #fff; box-shadow: none; }
+.mk-pill { min-height: 2.6rem; font-size: .95rem; padding: 0 1.25rem; }
+.mk-pill-light { background: transparent; border: 1px solid #d4d4d8; } .mk-pill-light:hover { background: #f4f4f5; border-color: #a1a1aa; }
+.mk-burger { background: #f1f1f3; }
+.mk-menu { border-radius: 24px; top: calc(100% + .6rem); padding: .5rem; }
+.mk-menu a { border-radius: 16px; }
+.mk-menu a[aria-current] { background: var(--ink); color: #fff; }

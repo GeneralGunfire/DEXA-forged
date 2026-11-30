@@ -47,6 +47,20 @@ function CountUp({ to }: { to: number }) {
   return <span ref={ref} className="mk-count">{v.toLocaleString('en-US')}</span>
 }
 
+/** Scrolls to a section by id. Used for every in-page link so it works even when the link itself is removed on click (the mobile menu). */
+function goTo(e: React.MouseEvent, href: string, after?: () => void) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  const el = document.getElementById(href.slice(1))
+  if (!el) return
+  e.preventDefault()
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+  history.replaceState(null, '', href)
+  el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
+  after?.()
+}
+
 function Logo() {
   return <img src="/site/dexa-logo.webp" alt="DEXA" width={640} height={135} className="mk-logo" />
 }
@@ -88,13 +102,13 @@ function Header() {
     <header className="mk-header">
       <div className="mk-shell">
         <div ref={bar} className={`mk-bar ${scrolled ? 'scrolled' : ''}`}>
-          <a href="#top" aria-label="DEXA home" className="mk-bar-logo"><Logo /></a>
+          <a href="#top" aria-label="DEXA home" className="mk-bar-logo" onClick={e => goTo(e, '#top')}><Logo /></a>
           <nav className="mk-nav" aria-label="Main">
-            {NAV.map(n => <a key={n.href} href={n.href} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
+            {NAV.map(n => <a key={n.href} href={n.href} onClick={e => goTo(e, n.href)} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
           </nav>
           <div className="mk-bar-actions">
             <Link to="/login" className="mk-pill mk-pill-light mk-hide-sm">Forged login</Link>
-            <a href="#contact" className="mk-pill mk-pill-dark">Get in touch</a>
+            <a href="#contact" className="mk-pill mk-pill-dark" onClick={e => goTo(e, '#contact')}>Get in touch</a>
             <button ref={burger} type="button" className="mk-burger" aria-expanded={open} aria-controls="mk-menu" onClick={() => setOpen(v => !v)}>
               <span className="mk-sr">{open ? 'Close menu' : 'Open menu'}</span>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -104,7 +118,7 @@ function Header() {
           </div>
           {open && (
             <div id="mk-menu" className="mk-menu">
-              {NAV.map(n => <a key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
+              {NAV.map(n => <a key={n.href} href={n.href} onClick={e => goTo(e, n.href, () => setOpen(false))} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
               <Link to="/login" onClick={() => setOpen(false)} className="mk-menu-login">Forged login</Link>
             </div>
           )}
@@ -439,7 +453,7 @@ function Footer() {
           </div>
           <nav aria-label="Footer">
             <ul>
-              {NAV.map(n => <li key={n.href}><a href={n.href}>{n.title}</a></li>)}
+              {NAV.map(n => <li key={n.href}><a href={n.href} onClick={e => goTo(e, n.href)}>{n.title}</a></li>)}
               <li><Link to="/login">Forged login</Link></li>
             </ul>
           </nav>
