@@ -125,7 +125,7 @@ function DepthHero() {
     <section className="mk-dh" id="top">
       <div className="mk-wrap mk-dh-in">
         <div className="mk-dh-text">
-          <h1>The infrastructure behind better health.</h1>
+          <h1>The infrastructure <span>behind better health.</span></h1>
           <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
           <div className="mk-cta">
             <a href="#contact" className="mk-btn mk-btn-primary mk-btn-lg">Get in touch</a>
@@ -152,8 +152,10 @@ function DepthHero() {
                   </div>
                 ))}
               </div>
-              <span className="mk-post" aria-hidden="true" />
-              <div className="mk-gate"><img src="/site/dexa-logo.webp" alt="" width={640} height={135} /><small>Gateway</small></div>
+              <span className="mk-plate-label" aria-hidden="true">Each system keeps its own records</span>
+              <span className="mk-post mk-post-a" aria-hidden="true" />
+              <span className="mk-post mk-post-b" aria-hidden="true" />
+              <div className="mk-gate"><img src="/site/dexa-logo.webp" alt="" width={640} height={135} /><small>Gateway</small><small className="mk-gate-2">Consent checked</small></div>
               <div className="mk-top"><DoctorMock /></div>
             </div>
           </div>
@@ -165,7 +167,7 @@ function DepthHero() {
 
 function Problem() {
   return (
-    <section id="problem" aria-labelledby="problem-h" className="mk-sec">
+    <section id="problem" aria-labelledby="problem-h" className="mk-sec mk-prob">
       <div className="mk-wrap mk-row">
         <Reveal className="mk-row-img"><img src="/site/hospital.webp" alt="A private hospital building with an emergency entrance, seen from the car park" width={612} height={408} loading="lazy" decoding="async" /></Reveal>
         <Reveal delay={60} className="mk-row-text">
@@ -444,8 +446,8 @@ export default function Site() {
       <Header />
       <main id="main">
         <DepthHero />
+        <Problem />
         {!PREVIEW && <>
-          <Problem />
           <Solution />
           <How />
           <Matters />
