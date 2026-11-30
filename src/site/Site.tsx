@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import './site.css'
 import {
-  APPLICATIONS, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PLACEHOLDER, DETAILS, FACT, LOOKING_FOR, MATTERS, NAV,
+  APPLICATIONS, CONTACT_EMAIL, CONTACT_PLACEHOLDER, DETAILS, FACT, LOOKING_FOR, MATTERS, NAV,
   PROBLEM, ROADMAP, SOURCES_SIMULATED, STEPS, SYSTEMS, TRUST, VISION,
 } from './content'
 
@@ -21,8 +21,8 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
   return <div ref={ref} className={`mk-reveal ${className}`} style={{ ['--d' as string]: `${delay}ms` }}>{children}</div>
 }
 
-function Logo({ invert = false }: { invert?: boolean }) {
-  return <img src="/site/dexa-logo.webp" alt="DEXA" width={640} height={135} className={`mk-logo ${invert ? 'inv' : ''}`} />
+function Logo() {
+  return <img src="/site/dexa-logo.webp" alt="DEXA" width={640} height={135} className="mk-logo" />
 }
 
 /** The navigation bar: one grey rounded bar, logo on the left, links and pill buttons on the right. */
@@ -59,7 +59,7 @@ function Header() {
 }
 
 /** Doctor-view content, drawn in HTML. Sample content only. */
-function DoctorList({ compact = false }: { compact?: boolean }) {
+function DoctorCard({ photo = false }: { photo?: boolean }) {
   const rows: [string, string, string, boolean][] = [
     ['Hospital', 'Admission, 3 days', 'Discharge summary received', true],
     ['Laboratory', 'Recent results', 'Two panels available', true],
@@ -67,24 +67,21 @@ function DoctorList({ compact = false }: { compact?: boolean }) {
     ['Clinic', 'Not reachable right now', 'This view may be incomplete', false],
   ]
   return (
-    <ul className={`mk-dl ${compact ? 'compact' : ''}`}>
-      {rows.map(([src, a, b, ok]) => (
-        <li key={src} className={ok ? '' : 'bad'}>
-          <span className="mk-src">{src}</span>
-          <b>{a}</b>
-          <small>{b}</small>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function DoctorCard() {
-  return (
     <div className="mk-doc" role="img" aria-label="Illustration with sample content: a doctor view combining a hospital, a laboratory and a pharmacy, with one clinic shown as not reachable.">
-      <div className="mk-doc-top"><b>Doctor view</b><span className="mk-chip">Sample content</span></div>
-      <p className="mk-doc-consent"><i aria-hidden="true" />Consent active</p>
-      <DoctorList />
+      <div className="mk-doc-top">
+        {photo && <img src="/site/clinician.webp" alt="" width={612} height={408} className="mk-doc-avatar" />}
+        <div><b>Doctor view</b><p className="mk-doc-consent"><i aria-hidden="true" />Consent active</p></div>
+        <span className="mk-chip">Sample content</span>
+      </div>
+      <ul className="mk-dl">
+        {rows.map(([src, a, b, ok]) => (
+          <li key={src} className={ok ? '' : 'bad'}>
+            <span className="mk-src">{src}</span>
+            <b>{a}</b>
+            <small>{b}</small>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -93,44 +90,22 @@ function Hero() {
   return (
     <section className="mk-hero" id="top">
       <div className="mk-shell">
-        <div className="mk-bento">
-          <div className="mk-tile mk-main">
-            <h1>
-              The infrastructure behind better health.
-              <svg className="mk-glyph" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0a0a0a" /><circle cx="28" cy="12" r="11" fill="#0a0a0a" stroke="#fff" strokeWidth="3" /></svg>
-            </h1>
-            <div className="mk-stats">
-              <div className="mk-stat"><b>0</b><span>real facilities or patients connected. Simulated sources only.</span></div>
-              <div className="mk-stat"><b>{FACT.connected}</b><span>health facilities on the national network under one SA Connect strand. <a href={FACT.href} target="_blank" rel="noreferrer">Source</a></span></div>
-            </div>
+        <div className="mk-split-hero">
+          <div className="mk-hero-copy">
+            <h1>The infrastructure behind better health.</h1>
+            <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
             <a href="#contact" className="mk-bigcta">Get in touch</a>
           </div>
-
-          <div className="mk-side">
-            <div className="mk-tile mk-photo">
-              <img src="/site/clinician.webp" alt="A doctor in scrubs working at a laptop in a consulting room" width={612} height={408} {...{ fetchpriority: 'high' }} />
-              <span className="mk-float f1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16" /></svg>Doctor view</span>
-              <span className="mk-float f2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></svg>Consent checked</span>
-              <div className="mk-photo-card"><b>Healthcare, connected</b><span>Separate systems, one consented view</span></div>
-            </div>
-            <div className="mk-pair">
-              <div className="mk-tile mk-gate-tile">
-                <div className="mk-gate-art" aria-hidden="true">
-                  <span className="mk-ring"><img src="/site/dexa-logo.webp" alt="" width={64} height={13} /></span>
-                  <i className="a" /><i className="b" /><i className="c" />
-                </div>
-                <p className="mk-gate-label">Gateway</p>
-              </div>
-              <div className="mk-tile mk-phone-tile">
-                <div className="mk-phone" role="img" aria-label="Illustration with sample content: a doctor view on a phone.">
-                  <span className="mk-notch" />
-                  <p className="mk-phone-h">Doctor view</p>
-                  <DoctorList compact />
-                </div>
-              </div>
-            </div>
+          <div className="mk-hero-photo">
+            <img src="/site/ambulance-full.webp" alt="An ambulance seen from above on a tree-lined road, with paramedics beside a stretcher, and the DEXA logo" width={1920} height={1280} {...{ fetchpriority: 'high' }} />
           </div>
         </div>
+
+        <dl className="mk-facts">
+          <div><dt>0</dt><dd>real facilities or patients connected. Simulated sources only.</dd></div>
+          <div><dt>{FACT.connected}</dt><dd>health facilities on the national network under one SA Connect strand. <a href={FACT.href} target="_blank" rel="noreferrer">Source</a></dd></div>
+          <div className="mk-facts-list"><dt className="mk-sr">Connects</dt><dd>{SYSTEMS.join('  ·  ')}</dd></div>
+        </dl>
       </div>
     </section>
   )
@@ -140,22 +115,19 @@ function Problem() {
   return (
     <section id="problem" aria-labelledby="problem-h" className="mk-sec">
       <div className="mk-shell">
-        <div className="mk-grid2">
-          <Reveal className="mk-tile mk-media">
-            <img src="/site/hospital.webp" alt="A private hospital building with an emergency entrance, seen from the car park" width={612} height={408} loading="lazy" decoding="async" />
-          </Reveal>
-          <Reveal delay={60} className="mk-tile mk-pad">
-            <h2 id="problem-h" className="mk-h2">Health records sit in separate, unconnected systems.</h2>
-            <p className="mk-body">A patient’s care is spread across private hospitals, provincial systems, clinics, schemes, laboratories and registries. A doctor often cannot see the history. The patient often cannot reach it.</p>
-            <ul className="mk-points">
+        <Reveal><h2 id="problem-h" className="mk-h2 mk-wide">Health records sit in separate, <em>unconnected</em> systems.</h2></Reveal>
+        <div className="mk-two">
+          <Reveal className="mk-media"><img src="/site/hospital.webp" alt="A private hospital building with an emergency entrance, seen from the car park" width={612} height={408} loading="lazy" decoding="async" /></Reveal>
+          <Reveal delay={60}>
+            <p className="mk-big-body">A patient’s care is spread across private hospitals, provincial systems, clinics, schemes, laboratories and registries. A doctor often cannot see the history. The patient often cannot reach it.</p>
+            <ul className="mk-rules">
               {PROBLEM.map(p => <li key={p.title}>{p.title}</li>)}
             </ul>
           </Reveal>
         </div>
-        <Reveal className="mk-tile mk-black mk-fact">
-          <p className="mk-fact-n">{FACT.connected}</p>
-          <p className="mk-fact-t">{FACT.text} Being on a network is not the same as sharing records, which is the gap DEXA works on.</p>
-          <p className="mk-fact-s">Source: <a href={FACT.href} target="_blank" rel="noreferrer">{FACT.source}</a></p>
+        <Reveal className="mk-bignum">
+          <p className="mk-bignum-n">{FACT.connected}</p>
+          <p className="mk-bignum-t">{FACT.text} Being on a network is not the same as sharing records, which is the gap DEXA works on. <span>Source: <a href={FACT.href} target="_blank" rel="noreferrer">{FACT.source}</a></span></p>
         </Reveal>
       </div>
     </section>
@@ -164,20 +136,18 @@ function Problem() {
 
 function Solution() {
   return (
-    <section id="solution" aria-labelledby="solution-h" className="mk-sec">
-      <div className="mk-shell">
-        <div className="mk-tile mk-solution">
-          <Reveal className="mk-solution-text">
-            <h2 id="solution-h" className="mk-h2">One gateway. Every system stays where it is.</h2>
-            <p className="mk-body">DEXA connects independently owned systems and gives a consolidated, consented view.</p>
-            <ul className="mk-ticks">
-              <li><b>Pull-based.</b> Queried live from the source, when an authorised person asks.</li>
-              <li><b>No central copy.</b> Patient data is not stored in a national database.</li>
-              <li><b>Ownership stays put.</b> Each facility keeps control of its records.</li>
-            </ul>
-          </Reveal>
-          <Reveal delay={60} className="mk-solution-art"><DoctorCard /></Reveal>
-        </div>
+    <section id="solution" aria-labelledby="solution-h" className="mk-sec mk-band">
+      <div className="mk-shell mk-two mk-center">
+        <Reveal>
+          <h2 id="solution-h" className="mk-h2">One gateway. Every system <em>stays where it is.</em></h2>
+          <p className="mk-body">DEXA connects independently owned systems and gives a consolidated, consented view.</p>
+          <ul className="mk-rules mk-rules-tight">
+            <li><b>Pull-based.</b> Queried live from the source, when an authorised person asks.</li>
+            <li><b>No central copy.</b> Patient data is not stored in a national database.</li>
+            <li><b>Ownership stays put.</b> Each facility keeps control of its records.</li>
+          </ul>
+        </Reveal>
+        <Reveal delay={60} className="mk-solution-art"><DoctorCard /></Reveal>
       </div>
     </section>
   )
@@ -187,11 +157,11 @@ function How() {
   return (
     <section id="how" aria-labelledby="how-h" className="mk-sec">
       <div className="mk-shell">
-        <h2 id="how-h" className="mk-h2 mk-sec-h">How it works</h2>
+        <Reveal><h2 id="how-h" className="mk-h2">How it <em>works</em></h2></Reveal>
         <ol className="mk-steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
-              <Reveal delay={i * 60} className="mk-tile mk-step">
+              <Reveal delay={i * 60}>
                 <span className="mk-step-n">{i + 1}</span>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
@@ -199,11 +169,11 @@ function How() {
             </li>
           ))}
         </ol>
-        <Reveal className="mk-tile mk-pad mk-details">
+        <dl className="mk-details">
           {DETAILS.map(d => (
-            <div key={d.title}><h3>{d.title}</h3><p>{d.text}</p></div>
+            <Reveal key={d.title}><dt>{d.title}</dt><dd>{d.text}</dd></Reveal>
           ))}
-        </Reveal>
+        </dl>
       </div>
     </section>
   )
@@ -211,17 +181,15 @@ function How() {
 
 function Why() {
   return (
-    <section id="why" aria-labelledby="why-h" className="mk-sec">
-      <div className="mk-shell">
-        <Reveal className="mk-tile mk-black mk-split">
-          <div>
-            <h2 id="why-h" className="mk-h2">Why it matters</h2>
-            <p className="mk-body">The problems DEXA is built to address. Not promised results.</p>
-          </div>
-          <ul className="mk-lines-list">
-            {MATTERS.map(m => <li key={m.title}><h3>{m.title}</h3><p>{m.text}</p></li>)}
-          </ul>
-        </Reveal>
+    <section id="why" aria-labelledby="why-h" className="mk-sec mk-band">
+      <div className="mk-shell mk-split">
+        <div>
+          <h2 id="why-h" className="mk-h2">Why it <em>matters</em></h2>
+          <p className="mk-body">The problems DEXA is built to address. Not promised results.</p>
+        </div>
+        <ul className="mk-rules">
+          {MATTERS.map(m => <li key={m.title}><Reveal><h3>{m.title}</h3><p>{m.text}</p></Reveal></li>)}
+        </ul>
       </div>
     </section>
   )
@@ -230,15 +198,13 @@ function Why() {
 function Trust() {
   return (
     <section id="trust" aria-labelledby="trust-h" className="mk-sec">
-      <div className="mk-shell">
-        <h2 id="trust-h" className="mk-h2 mk-sec-h">Built to be trusted</h2>
-        <div className="mk-trust">
-          {TRUST.map((t, i) => (
-            <Reveal key={t.title} delay={i * 40} className={`mk-tile mk-trust-item t${i} ${i === 0 ? 'mk-black' : ''}`}>
-              <h3>{t.title}</h3><p>{t.text}</p>
-            </Reveal>
-          ))}
+      <div className="mk-shell mk-split">
+        <div>
+          <h2 id="trust-h" className="mk-h2">Built to be <em>trusted</em></h2>
         </div>
+        <ul className="mk-rules">
+          {TRUST.map(t => <li key={t.title}><Reveal><h3>{t.title}</h3><p>{t.text}</p></Reveal></li>)}
+        </ul>
       </div>
     </section>
   )
@@ -250,27 +216,32 @@ const APP_IMG: Record<string, { src: string; alt: string }> = {
 }
 
 function Applications() {
+  const feature = APPLICATIONS.filter(a => APP_IMG[a.title])
+  const rest = APPLICATIONS.filter(a => !APP_IMG[a.title])
   return (
-    <section id="applications" aria-labelledby="apps-h" className="mk-sec">
+    <section id="applications" aria-labelledby="apps-h" className="mk-sec mk-band">
       <div className="mk-shell">
-        <h2 id="apps-h" className="mk-h2 mk-sec-h">Where this goes</h2>
-        <p className="mk-body mk-sec-p">Nothing here is live. Each item is a vision or planned.</p>
+        <Reveal><h2 id="apps-h" className="mk-h2">Where this <em>goes</em></h2></Reveal>
+        <p className="mk-body">Nothing here is live. Each item is a vision or planned.</p>
+        <div className="mk-feat">
+          {feature.map(a => (
+            <Reveal key={a.title} className="mk-feat-item">
+              <div className="mk-feat-img"><img src={APP_IMG[a.title].src} alt={APP_IMG[a.title].alt} loading="lazy" decoding="async" /></div>
+              <div className="mk-feat-text">
+                <h3>{a.title}</h3>
+                <p>{a.text}</p>
+                <span className={`mk-tag ${a.tag === 'Planned' ? 'planned' : ''}`}>{a.tag}</span>
+              </div>
+            </Reveal>
+          ))}
+        </div>
         <ul className="mk-apps">
-          {APPLICATIONS.map(a => {
-            const img = APP_IMG[a.title]
-            return (
-              <li key={a.title} className={img ? 'wide' : ''}>
-                <Reveal className={`mk-tile mk-app ${img ? 'with-img' : ''}`}>
-                  {img && <div className="mk-app-img"><img src={img.src} alt={img.alt} loading="lazy" decoding="async" /></div>}
-                  <div className="mk-app-body">
-                    <span className={`mk-tag ${a.tag === 'Planned' ? 'planned' : ''}`}>{a.tag}</span>
-                    <h3>{a.title}</h3>
-                    <p>{a.text}</p>
-                  </div>
-                </Reveal>
-              </li>
-            )
-          })}
+          {rest.map(a => (
+            <li key={a.title}>
+              <div><h3>{a.title}</h3><p>{a.text}</p></div>
+              <span className={`mk-tag ${a.tag === 'Planned' ? 'planned' : ''}`}>{a.tag}</span>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -281,10 +252,10 @@ function Vision() {
   return (
     <section id="vision" aria-labelledby="vision-h" className="mk-sec">
       <div className="mk-shell">
-        <div className="mk-tile mk-vision">
+        <div className="mk-vision">
           <img src="/site/skyline.webp" alt="An aerial view of a South African city at dusk" loading="lazy" decoding="async" />
           <Reveal className="mk-vision-card">
-            <h2 id="vision-h" className="mk-h2">Where this could go</h2>
+            <h2 id="vision-h" className="mk-h2">Where this <em>could go</em></h2>
             <p className="mk-body">We are aiming high, and being plain about it. This is what the work could become, not what exists today.</p>
             <ol className="mk-vlist">
               {VISION.map(v => <li key={v.title}><h3>{v.title}</h3><p>{v.text}</p></li>)}
@@ -298,28 +269,30 @@ function Vision() {
 
 function Status() {
   return (
-    <section id="roadmap" aria-labelledby="today-h" className="mk-sec">
-      <div className="mk-shell mk-grid2">
-        <Reveal className="mk-tile mk-pad">
-          <h2 id="today-h" className="mk-h2">Where we are today</h2>
-          <p className="mk-body">DEXA is at the architecture-and-proof stage: a production-style gateway design, built and tested against a realistic set of simulated sources. No real facility or patient data is connected yet.</p>
-          <p className="mk-body">That is deliberate. A system that will hold trust is proved on simulated data first.</p>
-          <ul className="mk-chips" aria-label="Simulated source types">
-            {SOURCES_SIMULATED.map(s => <li key={s}>{s}</li>)}
-          </ul>
-        </Reveal>
-        <Reveal delay={60} className="mk-tile mk-pad">
-          <h2 className="mk-h2">Roadmap</h2>
-          <p className="mk-body">No dates yet. The order is what matters.</p>
-          <ol className="mk-road">
-            {ROADMAP.map(r => (
-              <li key={r.stage} className={r.stage.toLowerCase()}>
-                <h3>{r.stage}</h3>
-                <ul>{r.items.map(it => <li key={it}>{it}</li>)}</ul>
-              </li>
-            ))}
-          </ol>
-        </Reveal>
+    <section id="roadmap" aria-labelledby="today-h" className="mk-sec mk-band">
+      <div className="mk-shell">
+        <div className="mk-two">
+          <Reveal>
+            <h2 id="today-h" className="mk-h2">Where we are <em>today</em></h2>
+            <p className="mk-body">DEXA is at the architecture-and-proof stage: a production-style gateway design, built and tested against a realistic set of simulated sources. No real facility or patient data is connected yet.</p>
+            <p className="mk-body">That is deliberate. A system that will hold trust is proved on simulated data first.</p>
+            <ul className="mk-chips" aria-label="Simulated source types">
+              {SOURCES_SIMULATED.map(s => <li key={s}>{s}</li>)}
+            </ul>
+          </Reveal>
+          <Reveal delay={60}>
+            <h2 className="mk-h2">Roadmap</h2>
+            <p className="mk-body">No dates yet. The order is what matters.</p>
+            <ol className="mk-road">
+              {ROADMAP.map(r => (
+                <li key={r.stage}>
+                  <h3>{r.stage}</h3>
+                  <ul>{r.items.map(it => <li key={it}>{it}</li>)}</ul>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </div>
       </div>
     </section>
   )
@@ -381,23 +354,20 @@ function Layers() {
 function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-h" className="mk-sec">
-      <div className="mk-shell">
-        <div className="mk-tile mk-black mk-closing">
-          <div className="mk-closing-text">
-            <h2 id="contact-h" className="mk-h2">Build it with us.</h2>
-            <p className="mk-body">DEXA is early. We are looking for people who can help make it real.</p>
-            <ul className="mk-asks">
-              {LOOKING_FOR.map(l => <li key={l.title}><b>{l.title}</b><span>{l.text}</span></li>)}
-            </ul>
-            <div className="mk-contact">
-              {CONTACT_EMAIL
-                ? <a href={`mailto:${CONTACT_EMAIL}`} className="mk-pill mk-pill-white">Email us</a>
-                : <p className="mk-ph">{CONTACT_PLACEHOLDER}</p>}
-              <p className="mk-ph">{CONTACT_PHONE}</p>
-            </div>
+      <div className="mk-shell mk-closing">
+        <div>
+          <h2 id="contact-h" className="mk-h2">Build it <em>with us.</em></h2>
+          <p className="mk-body">DEXA is early. We are looking for people who can help make it real.</p>
+          <ul className="mk-asks">
+            {LOOKING_FOR.map(l => <li key={l.title}><b>{l.title}</b><span>{l.text}</span></li>)}
+          </ul>
+          <div className="mk-contact">
+            {CONTACT_EMAIL
+              ? <a href={`mailto:${CONTACT_EMAIL}`} className="mk-bigcta">Email us</a>
+              : <p className="mk-ph">{CONTACT_PLACEHOLDER}</p>}
           </div>
-          <Layers />
         </div>
+        <Layers />
       </div>
     </section>
   )
@@ -407,7 +377,7 @@ function Footer() {
   return (
     <footer className="mk-footer">
       <div className="mk-shell">
-        <div className="mk-tile mk-foot">
+        <div className="mk-foot">
           <div>
             <Logo />
             <p className="mk-foot-slogan">The infrastructure behind better health.</p>

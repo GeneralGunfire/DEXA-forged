@@ -2,9 +2,8 @@
 // The one figure on the page is in FACT below, with its source. Contact details are placeholders until they are filled in.
 
 /** Fill these in. While CONTACT_EMAIL is empty the page shows the bracketed placeholder and no mail link. */
-export const CONTACT_EMAIL = ''
+export const CONTACT_EMAIL = 'generalgunfire@outlook.com'
 export const CONTACT_PLACEHOLDER = '[contact email]'
-export const CONTACT_PHONE = '[phone, optional]'
 
 /** The only statistic on the page. Source: Parliamentary reply NW6279 (SA Connect Phase 2), page dated 5 January 2026, https://pmg.org.za/committee-question/35068/ */
 export const FACT = {
