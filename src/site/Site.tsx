@@ -95,7 +95,6 @@ function Hero() {
       <div className="mk-shell">
         <div className="mk-bento">
           <div className="mk-tile mk-main">
-            <span className="mk-chip-pill">Built and tested on simulated sources</span>
             <h1>
               The infrastructure behind better health.
               <svg className="mk-glyph" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#0a0a0a" /><circle cx="28" cy="12" r="11" fill="#0a0a0a" stroke="#fff" strokeWidth="3" /></svg>

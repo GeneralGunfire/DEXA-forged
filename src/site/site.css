@@ -198,3 +198,55 @@ html.mk-page body { background: #f1f1f3; }
   .mk-reveal[data-armed] { opacity: 1; transform: none; transition: none; }
   .mk-lines path, .mk-top { animation: none; } .mk-scene, .mk-top, .mk-pill, .mk-app-img img { transition: none; } .mk-menu { animation: none; }
 }
+
+/* ===== Pass 3: more space, no black tiles ===== */
+.mk-shell { padding: 0 1rem; max-width: 84rem; } @media (min-width: 640px) { .mk-shell { padding: 0 1.75rem; } }
+.mk-sec { padding: 2.5rem 0 0; } @media (min-width: 900px) { .mk-sec { padding: 4rem 0 0; } }
+.mk-hero { padding: 1.5rem 0 0; }
+.mk-sec-h { margin: 0; } .mk-sec-p { margin-top: 1.25rem; }
+.mk-grid2, .mk-bento, .mk-pair, .mk-side { gap: 1.25rem; }
+.mk-steps, .mk-trust, .mk-apps { gap: 1.25rem; margin-top: 2.5rem; }
+.mk-details, .mk-fact { margin-top: 1.25rem; }
+.mk-h2 { max-width: 18ch; } .mk-h2 + .mk-body { margin-top: 1.5rem; }
+.mk-body { font-size: 1.1rem; line-height: 1.7; margin-top: 1.5rem; max-width: 36rem; }
+.mk-pad { padding: 2.25rem; } @media (min-width: 900px) { .mk-pad { padding: 4rem; } }
+
+/* hero: roomier, no chip */
+.mk-main { padding: 2.25rem; gap: 2.5rem; } @media (min-width: 900px) { .mk-main { padding: 3.5rem; gap: 3rem; } }
+.mk-stat { min-height: 9.5rem; padding: 1.5rem; }
+.mk-photo { min-height: 24rem; } @media (min-width: 1000px) { .mk-photo { min-height: 30rem; } }
+
+/* black tiles become white tiles with a hairline */
+.mk-black { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.mk-black .mk-body, .mk-trust-item.mk-black p, .mk-lines-list p, .mk-asks span, .mk-fact-t, .mk-fact-s { color: var(--ink-2); }
+.mk-fact-s a { color: var(--ink); }
+.mk-lines-list li { border-top-color: var(--line); } .mk-lines-list li:last-child { border-bottom-color: var(--line); }
+.mk-asks li { border-top-color: var(--line); } .mk-asks li:last-child { border-bottom-color: var(--line); }
+.mk-ph { border-color: #c4c4cc; color: var(--ink-2); }
+.mk-fact { padding: 2.25rem; } @media (min-width: 900px) { .mk-fact { padding: 3.5rem; gap: 1.5rem 4rem; } }
+.mk-split { padding: 2.25rem; gap: 3rem; } @media (min-width: 900px) { .mk-split { padding: 4.5rem; gap: 5rem; } }
+.mk-lines-list li { padding: 1.6rem 0; }
+.mk-closing { padding: 2.25rem; } @media (min-width: 1000px) { .mk-closing { padding: 4.5rem; gap: 3rem; } }
+.mk-asks { margin-top: 2.5rem; } .mk-asks li { padding: 1.1rem 0; }
+.mk-solution { padding: 2.25rem; } @media (min-width: 900px) { .mk-solution { padding: 4.5rem; gap: 5rem; } }
+.mk-step { padding: 2rem; min-height: 16rem; } .mk-trust-item { padding: 2.5rem; min-height: 14rem; } .mk-app-body { padding: 2rem; }
+.mk-vision { padding: 1.25rem; } @media (min-width: 900px) { .mk-vision { padding: 2.5rem; } }
+.mk-vision-card { padding: 2.25rem; } @media (min-width: 900px) { .mk-vision-card { padding: 3rem; } }
+.mk-foot { padding: 2.25rem; } @media (min-width: 800px) { .mk-foot { padding: 3.5rem; } }
+.mk-footer { padding: 4rem 0 1.25rem; }
+
+/* light controls instead of black fills */
+.mk-step-n { background: var(--soft); color: var(--ink); border: 1px solid var(--line); }
+.mk-tag.planned { background: var(--soft); color: var(--ink); border-color: #a1a1aa; }
+.mk-dl .mk-src { background: #eceef2; color: var(--ink); } .mk-dl li.bad .mk-src { background: #fde7b0; color: #7a4a00; }
+.mk-road .done ul li { background: #e4e4e7; color: var(--ink); border-color: #e4e4e7; }
+.mk-ring { background: #fff; box-shadow: 0 0 0 8px var(--soft), 0 0 0 9px #d4d4d8, 0 10px 24px -10px rgba(0,0,0,.4); } .mk-ring img { filter: none; width: 2.8rem; }
+
+/* 3D layers on a white tile */
+.mk-shadow { background: rgba(0,0,0,.2); filter: blur(30px); }
+.mk-plate { background: #eceef2; border: 1px solid #d4d4d8; }
+.mk-lines { stroke: #8b8b95; }
+.mk-sys { background: #fff; }
+.mk-post { background: linear-gradient(0deg, rgba(10,10,10,.12), #3f3f46); }
+.mk-gate { background: #fff; border: 1px solid #d4d4d8; box-shadow: 0 0 0 10px rgba(10,10,10,.06), 0 26px 30px -14px rgba(0,0,0,.45); }
+.mk-gate img { filter: none; width: 110px; } .mk-gate small { color: var(--ink-2); }
