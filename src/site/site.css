@@ -220,3 +220,51 @@ html.mk-page body { background: #fff; }
 .mk-hero-copy h1 { font-size: clamp(2.8rem, 5.6vw, 5.6rem); line-height: 1.02; }
 .mk-hero-copy .mk-lead { font-size: 1.4rem; max-width: 26rem; }
 .mk-hero-copy .mk-bigcta { min-height: 4rem; padding: 0 2.6rem; font-size: 1.12rem; }
+
+/* ===== Light scrollbar and colour scheme (no dark strips) ===== */
+html.mk-page { color-scheme: light; background: #fff; scrollbar-width: auto; scrollbar-color: #c4c4cc #fff; }
+html.mk-page body { margin: 0; min-height: 100vh; }
+
+/* ===== Hero title: a lighter, tighter grotesk. No serif here. ===== */
+.mk-hero-copy h1 { font-family: 'Inter Tight', 'Outfit', var(--font); font-size: clamp(2.8rem, 5.2vw, 5.2rem); line-height: 1.02; letter-spacing: -0.05em; }
+.mk-h1-a { font-weight: 500; }
+.mk-h1-b { font-weight: 300; letter-spacing: -0.045em; }
+.mk-hero-copy .mk-lead { font-family: 'Inter Tight', 'Outfit', var(--font); font-weight: 300; font-size: 1.35rem; letter-spacing: -0.015em; }
+@media (min-width: 1000px) { .mk-split-hero { grid-template-columns: 1fr 1.08fr; } }
+.mk-count { font-variant-numeric: tabular-nums; }
+
+/* ===== Motion: transitions and reveals only ===== */
+@keyframes mk-rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes mk-wipe { from { clip-path: inset(0 0 100% 0 round 28px); transform: scale(1.06); } to { clip-path: inset(0 0 0 0 round 28px); transform: none; } }
+.mk-h1-a { animation: mk-rise 800ms var(--ease) both; }
+.mk-h1-b { animation: mk-rise 800ms var(--ease) 100ms both; }
+.mk-hero-copy .mk-lead { animation: mk-rise 800ms var(--ease) 220ms both; }
+.mk-hero-photo img { animation: mk-wipe 1200ms var(--ease) 150ms both; }
+.mk-facts > div { animation: mk-rise 800ms var(--ease) 600ms both; } .mk-facts > div:nth-child(2) { animation-delay: 700ms; } .mk-facts > div:nth-child(3) { animation-delay: 800ms; }
+
+/* images scale into place as they are revealed */
+.mk-media img, .mk-feat-img img { transition: transform 1300ms var(--ease); }
+.mk-reveal[data-armed] .mk-media img, .mk-reveal[data-armed] .mk-feat-img img, .mk-reveal[data-armed].mk-media img { transform: scale(1.12); }
+.mk-reveal[data-armed][data-in] .mk-feat-img img, .mk-reveal[data-armed][data-in].mk-media img { transform: none; }
+
+/* hairlines draw in */
+.mk-steps li > .mk-reveal { border-top: 0; position: relative; }
+.mk-steps li > .mk-reveal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1.5px; background: var(--ink); transform-origin: left; transition: transform 1000ms var(--ease) 100ms; }
+.mk-steps li > .mk-reveal[data-armed]::before { transform: scaleX(0); } .mk-steps li > .mk-reveal[data-armed][data-in]::before { transform: none; }
+.mk-bignum { position: relative; border-top: 0; } .mk-bignum::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: #d4d4d8; transform-origin: left; transition: transform 1200ms var(--ease); }
+.mk-bignum[data-armed]::before { transform: scaleX(0); } .mk-bignum[data-armed][data-in]::before { transform: none; }
+
+/* hover: rows shift, cards lift, links underline */
+.mk-apps li, .mk-rules li, .mk-asks li, .mk-road > li { transition: padding-left 300ms var(--ease), background-color 200ms var(--ease); }
+.mk-apps li:hover, .mk-rules li:hover, .mk-asks li:hover { padding-left: .75rem; }
+.mk-feat-text h3 { transition: transform 300ms var(--ease); } .mk-feat-item:hover .mk-feat-text h3 { transform: translateX(6px); }
+.mk-tag { transition: background-color 200ms var(--ease), color 200ms var(--ease); } .mk-apps li:hover .mk-tag, .mk-feat-item:hover .mk-tag { background: var(--ink); color: #fff; border-color: var(--ink); }
+.mk-chips li { transition: transform 250ms var(--ease), border-color 200ms var(--ease); } .mk-chips li:hover { transform: translateY(-2px); border-color: var(--ink); }
+.mk-doc { transition: transform 400ms var(--ease), box-shadow 400ms var(--ease); } .mk-solution-art:hover .mk-doc { transform: translateY(-4px); box-shadow: 0 40px 70px -32px rgba(0,0,0,.5); }
+.mk-vision > img { transition: transform 1600ms var(--ease); } .mk-vision:hover > img { transform: scale(1.03); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-h1-a, .mk-h1-b, .mk-hero-copy .mk-lead, .mk-hero-photo img, .mk-facts > div { animation: none; }
+  .mk-steps li > .mk-reveal::before, .mk-bignum::before { transition: none; transform: none !important; }
+  .mk-media img, .mk-feat-img img, .mk-vision > img { transition: none; transform: none !important; }
+}

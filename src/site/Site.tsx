@@ -21,6 +21,32 @@ function Reveal({ children, delay = 0, className = '' }: { children: ReactNode; 
   return <div ref={ref} className={`mk-reveal ${className}`} style={{ ['--d' as string]: `${delay}ms` }}>{children}</div>
 }
 
+/** Counts up once when it scrolls into view. Shows the final number straight away with reduced motion. */
+function CountUp({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [v, setV] = useState(to)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    setV(0)
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const t0 = performance.now()
+      const tick = (t: number) => {
+        const k = Math.min(1, (t - t0) / 1300)
+        setV(Math.round(to * (1 - Math.pow(1 - k, 3))))
+        if (k < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    })
+    io.observe(el)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [to])
+  return <span ref={ref} className="mk-count">{v.toLocaleString('en-US')}</span>
+}
+
 function Logo() {
   return <img src="/site/dexa-logo.webp" alt="DEXA" width={640} height={135} className="mk-logo" />
 }
@@ -124,7 +150,6 @@ function Hero() {
           <div className="mk-hero-copy">
             <h1><span className="mk-h1-a">The infrastructure</span> <span className="mk-h1-b">behind better health.</span></h1>
             <p className="mk-lead">DEXA connects South Africa’s health records without replacing anyone’s systems.</p>
-            <a href="#contact" className="mk-bigcta">Get in touch</a>
           </div>
           <div className="mk-hero-photo">
             <img src="/site/ambulance-full.webp" alt="An ambulance seen from above on a tree-lined road, with paramedics beside a stretcher, and the DEXA logo" width={1920} height={1280} {...{ fetchpriority: 'high' }} />
@@ -133,7 +158,7 @@ function Hero() {
 
         <dl className="mk-facts">
           <div><dt>0</dt><dd>real facilities or patients connected. Simulated sources only.</dd></div>
-          <div><dt>{FACT.connected}</dt><dd>health facilities on the national network under one SA Connect strand. <a href={FACT.href} target="_blank" rel="noreferrer">Source</a></dd></div>
+          <div><dt><CountUp to={1895} /></dt><dd>health facilities on the national network under one SA Connect strand. <a href={FACT.href} target="_blank" rel="noreferrer">Source</a></dd></div>
           <div className="mk-facts-list"><dt className="mk-sr">Connects</dt><dd>{SYSTEMS.join('  ·  ')}</dd></div>
         </dl>
       </div>
@@ -156,7 +181,7 @@ function Problem() {
           </Reveal>
         </div>
         <Reveal className="mk-bignum">
-          <p className="mk-bignum-n">{FACT.connected}</p>
+          <p className="mk-bignum-n"><CountUp to={1895} /></p>
           <p className="mk-bignum-t">{FACT.text} Being on a network is not the same as sharing records, which is the gap DEXA works on. <span>Source: <a href={FACT.href} target="_blank" rel="noreferrer">{FACT.source}</a></span></p>
         </Reveal>
       </div>
