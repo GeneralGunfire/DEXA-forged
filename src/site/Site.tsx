@@ -25,22 +25,52 @@ function Logo() {
   return <img src="/site/dexa-logo.webp" alt="DEXA" width={640} height={135} className="mk-logo" />
 }
 
-/** The navigation bar: one grey rounded bar, logo on the left, links and pill buttons on the right. */
+/** The navigation bar: one grey rounded bar. Highlights the section you are in, firms up once you scroll, and the menu closes on Escape or an outside tap. */
 function Header() {
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const [active, setActive] = useState('')
+  const bar = useRef<HTMLDivElement>(null)
+  const burger = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    const els = NAV.map(n => document.getElementById(n.href.slice(1))).filter((e): e is HTMLElement => !!e)
+    const io = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id) }) }, { rootMargin: '-40% 0px -55% 0px' })
+    els.forEach(el => io.observe(el))
+    const top = () => { if (window.scrollY < 200) setActive('') }
+    window.addEventListener('scroll', top, { passive: true })
+    return () => { io.disconnect(); window.removeEventListener('scroll', top) }
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); burger.current?.focus() } }
+    const away = (e: PointerEvent) => { if (bar.current && !bar.current.contains(e.target as Node)) setOpen(false) }
+    document.addEventListener('keydown', key)
+    document.addEventListener('pointerdown', away)
+    return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', away) }
+  }, [open])
+
   return (
     <header className="mk-header">
       <div className="mk-shell">
-        <div className="mk-bar">
+        <div ref={bar} className={`mk-bar ${scrolled ? 'scrolled' : ''}`}>
           <a href="#top" aria-label="DEXA home" className="mk-bar-logo"><Logo /></a>
           <nav className="mk-nav" aria-label="Main">
-            {NAV.map(n => <a key={n.href} href={n.href}>{n.title}</a>)}
+            {NAV.map(n => <a key={n.href} href={n.href} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
           </nav>
           <div className="mk-bar-actions">
             <Link to="/login" className="mk-pill mk-pill-light mk-hide-sm">Forged login</Link>
             <a href="#contact" className="mk-pill mk-pill-dark">Get in touch</a>
-            <button type="button" className="mk-burger" aria-expanded={open} aria-controls="mk-menu" onClick={() => setOpen(v => !v)}>
-              <span className="mk-sr">Menu</span>
+            <button ref={burger} type="button" className="mk-burger" aria-expanded={open} aria-controls="mk-menu" onClick={() => setOpen(v => !v)}>
+              <span className="mk-sr">{open ? 'Close menu' : 'Open menu'}</span>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 8h16M4 16h16" />}
               </svg>
@@ -48,8 +78,8 @@ function Header() {
           </div>
           {open && (
             <div id="mk-menu" className="mk-menu">
-              {NAV.map(n => <a key={n.href} href={n.href} onClick={() => setOpen(false)}>{n.title}</a>)}
-              <Link to="/login" onClick={() => setOpen(false)}>Forged login</Link>
+              {NAV.map(n => <a key={n.href} href={n.href} onClick={() => setOpen(false)} aria-current={active === n.href.slice(1) ? 'true' : undefined}>{n.title}</a>)}
+              <Link to="/login" onClick={() => setOpen(false)} className="mk-menu-login">Forged login</Link>
             </div>
           )}
         </div>

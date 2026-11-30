@@ -204,3 +204,19 @@ html.mk-page body { background: #fff; }
 .mk-h1-b { font-weight: 300; color: #52525b; letter-spacing: -0.04em; }
 .mk-hero-copy { gap: 2rem; }
 .mk-hero-copy .mk-lead { font-size: 1.25rem; max-width: 24rem; }
+
+/* ===== Nav: active section, firmer once scrolled, easier menu ===== */
+.mk-bar { transition: box-shadow 200ms var(--ease), background-color 200ms var(--ease); }
+.mk-bar.scrolled { background: rgba(233,233,236,.98); box-shadow: 0 12px 30px -18px rgba(0,0,0,.4); }
+.mk-nav a[aria-current] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.mk-menu { width: min(20rem, calc(100vw - 2rem)); padding: .5rem; }
+.mk-menu a { font-size: 1.05rem; padding: .85rem 1rem; display: flex; justify-content: space-between; align-items: center; }
+.mk-menu a[aria-current] { background: var(--soft); font-weight: 600; }
+.mk-menu .mk-menu-login { margin-top: .35rem; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; font-weight: 600; }
+
+/* ===== Hero: bigger. Wider shell, larger title that still fits its column ===== */
+.mk-hero .mk-shell { max-width: 96rem; }
+@media (min-width: 1000px) { .mk-split-hero { grid-template-columns: 1.05fr 1fr; gap: 4rem; } .mk-hero { padding: 3.5rem 0 4.5rem; } }
+.mk-hero-copy h1 { font-size: clamp(2.8rem, 5.6vw, 5.6rem); line-height: 1.02; }
+.mk-hero-copy .mk-lead { font-size: 1.4rem; max-width: 26rem; }
+.mk-hero-copy .mk-bigcta { min-height: 4rem; padding: 0 2.6rem; font-size: 1.12rem; }
