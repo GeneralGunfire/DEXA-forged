@@ -19,10 +19,11 @@ export const SECTION_LABEL: Record<Section, string> = {
 export const sectionOf = (p: { section?: string | null }): Section => (SECTIONS as readonly string[]).includes(p.section ?? '') ? (p.section as Section) : 'other'
 export type Platform = { id: string; name: string; kind: PlatformKind; section?: Section; summary: string; status: PlatformStatus; position: number; created_at: string }
 
-export const AREAS = ['identity_roles', 'consent', 'signing_keys', 'switchboard', 'audit', 'matching', 'api', 'ui', 'legal', 'security', 'other'] as const
+export const AREAS = ['identity_roles', 'organisations', 'enrolment', 'consent', 'emergency_access', 'withheld_info', 'settings', 'signing_keys', 'switchboard', 'audit', 'matching', 'api', 'ui', 'legal', 'security', 'other'] as const
 export type Area = (typeof AREAS)[number]
 export const AREA_LABEL: Record<Area, string> = {
-  identity_roles: 'Identity and roles', consent: 'Consent', signing_keys: 'Signing and keys', switchboard: 'Switchboard', audit: 'Audit', matching: 'Matching',
+  identity_roles: 'Identity and roles', organisations: 'Organisations and verification', enrolment: 'Patient enrolment', consent: 'Consent',
+  emergency_access: 'Emergency access', withheld_info: 'Withheld information', settings: 'Settings', signing_keys: 'Signing and keys', switchboard: 'Switchboard', audit: 'Audit', matching: 'Matching',
   api: 'API', ui: 'User interface', legal: 'Legal', security: 'Security', other: 'Other',
 }
 export const REQ_KINDS = ['requirement', 'risk', 'question'] as const

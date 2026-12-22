@@ -29,7 +29,7 @@ const PlatformDecisions = lazy(() => import('./pages/platforms/Decisions'))
 const PlatformPlan = lazy(() => import('./pages/platforms/Plan'))
 const PlatformProgress = lazy(() => import('./pages/platforms/Progress'))
 const PlatformBuilt = lazy(() => import('./pages/platforms/Built'))
-const BUILT = ['/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/questions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
+const BUILT = ['/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
 
 export default function NewForge({ session }: { session: Session }) {
   const email = session.user.email ?? ''
@@ -56,8 +56,7 @@ export default function NewForge({ session }: { session: Session }) {
         <Route path="work/plan/:id" element={<Suspense fallback={<RouteLoading />}><PlanDb /></Suspense>} />
         <Route path="platforms/overview" element={<Suspense fallback={<RouteLoading />}><PlatformsOverview /></Suspense>} />
         <Route path="platforms/requirements" element={<Suspense fallback={<RouteLoading />}><PlatformRequirements /></Suspense>} />
-        <Route path="platforms/decisions" element={<Suspense fallback={<RouteLoading />}><PlatformDecisions mode="decisions" /></Suspense>} />
-        <Route path="platforms/questions" element={<Suspense fallback={<RouteLoading />}><PlatformDecisions mode="questions" /></Suspense>} />
+        <Route path="platforms/decisions" element={<Suspense fallback={<RouteLoading />}><PlatformDecisions /></Suspense>} />
         <Route path="platforms/built" element={<Suspense fallback={<RouteLoading />}><PlatformBuilt /></Suspense>} />
         <Route path="platforms/plan" element={<Suspense fallback={<RouteLoading />}><PlatformPlan /></Suspense>} />
         <Route path="platforms/progress" element={<Suspense fallback={<RouteLoading />}><PlatformProgress /></Suspense>} />
