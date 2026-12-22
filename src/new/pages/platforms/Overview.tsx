@@ -11,8 +11,8 @@ import { Empty, FormDialog } from '../work/FormDialog'
 import { saveError, pct, bar } from '../work/shared'
 import { PlatformPage } from './PlatformPage'
 import {
-  KIND_NAME, PLATFORM_KINDS, PLATFORM_STATUSES, PLATFORM_STATUS_LABEL, usePlatformFilter, usePlatforms,
-  type Dec, type Platform, type PlatformKind, type PlatformStatus, type PStage, type PEntry, type Req,
+  KIND_NAME, PLATFORM_KINDS, SECTIONS, SECTION_LABEL, sectionOf, PLATFORM_STATUSES, PLATFORM_STATUS_LABEL, usePlatformFilter, usePlatforms,
+  type Dec, type Platform, type PlatformKind, type Section, type PlatformStatus, type PStage, type PEntry, type Req,
 } from './shared'
 
 type Counts = { reqs: Pick<Req, 'platform_id' | 'status'>[]; decs: Pick<Dec, 'platform_id' | 'kind' | 'status'>[]; stages: Pick<PStage, 'platform_id' | 'status'>[]; entries: Pick<PEntry, 'platform_id' | 'happened_at'>[] }
@@ -73,8 +73,12 @@ export default function PlatformsOverview() {
               </div>
             ))}
           </dl>
-          <ul className="mt-10 divide-y divide-border border-y border-border">
-            {rows.map(({ p, reqs, open, blockers, done, total, last }) => (
+          <div className="mt-10 space-y-10">
+          {SECTIONS.map((sec) => ({ sec, rows: rows.filter((r) => sectionOf(r.p) === sec) })).filter((g) => g.rows.length > 0).map((g) => (
+          <section key={g.sec} aria-label={SECTION_LABEL[g.sec]} className="border-t border-border pt-5">
+          <h2 className="flex items-baseline gap-3 text-xs font-medium uppercase tracking-[0.16em] text-muted-foreground">{SECTION_LABEL[g.sec]}<span className="tabular-nums normal-case tracking-normal">{g.rows.length}</span></h2>
+          <ul className="mt-3 divide-y divide-border border-y border-border">
+            {g.rows.map(({ p, reqs, open, blockers, done, total, last }) => (
               <li key={p.id} className="px-1 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -97,6 +101,9 @@ export default function PlatformsOverview() {
               </li>
             ))}
           </ul>
+          </section>
+          ))}
+          </div>
         </>
       )}
       {editing ? <PlatformForm row={editing === 'new' ? null : editing} next={Math.max(0, ...list.map((p) => p.position)) + 1} onClose={() => setEditing(null)} onDone={() => { setEditing(null); reload() }} /> : null}
@@ -109,18 +116,20 @@ function PlatformForm({ row, next, onClose, onDone }: { row: Platform | null; ne
   const [kind, setKind] = useState<PlatformKind>(row?.kind ?? 'client')
   const [summary, setSummary] = useState(row?.summary ?? '')
   const [status, setStatus] = useState<PlatformStatus>(row?.status ?? 'planned')
+  const [section, setSection] = useState<Section>(row ? sectionOf(row) : 'other')
   return (
     <FormDialog
       title={row ? 'Edit platform' : 'New platform'} saveLabel={row ? 'Save changes' : 'Add platform'} check={{ name, summary }} onClose={onClose}
       onSave={async () => {
         if (!name.trim()) throw new Error('Give the platform a name.')
-        const v = { name: name.trim(), kind, summary: summary.trim(), status }
+        const v = { name: name.trim(), kind, section, summary: summary.trim(), status }
         if (row) unwrap(await supabase.from('platforms').update(v).eq('id', row.id))
         else unwrap(await supabase.from('platforms').insert({ ...v, position: next }))
         onDone()
       }}
     >
       <div><label className={label} htmlFor="pf-name">Name</label><input id="pf-name" data-autofocus className={field} value={name} maxLength={200} onChange={(e) => setName(e.target.value)} /></div>
+      <div><label className={label} htmlFor="pf-sec">Section</label><Select id="pf-sec" value={section} onChange={(v) => setSection(v as Section)} options={SECTIONS.map((x) => ({ value: x, label: SECTION_LABEL[x] }))} /></div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div><label className={label} htmlFor="pf-kind">Kind</label><Select id="pf-kind" value={kind} onChange={(v) => setKind(v as PlatformKind)} options={PLATFORM_KINDS.map((k) => ({ value: k, label: KIND_NAME[k] }))} /></div>
         <div><label className={label} htmlFor="pf-status">Status</label><Select id="pf-status" value={status} onChange={(v) => setStatus(v as PlatformStatus)} options={PLATFORM_STATUSES.map((s) => ({ value: s, label: PLATFORM_STATUS_LABEL[s] }))} /></div>

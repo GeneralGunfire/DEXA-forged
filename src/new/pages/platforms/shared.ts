@@ -10,7 +10,14 @@ export const KIND_NAME: Record<PlatformKind, string> = { core: 'Shared core', cl
 export const PLATFORM_STATUSES = ['planned', 'in_progress', 'built', 'paused'] as const
 export type PlatformStatus = (typeof PLATFORM_STATUSES)[number]
 export const PLATFORM_STATUS_LABEL: Record<PlatformStatus, string> = { planned: 'Planned', in_progress: 'In progress', built: 'Built', paused: 'Paused' }
-export type Platform = { id: string; name: string; kind: PlatformKind; summary: string; status: PlatformStatus; position: number; created_at: string }
+export const SECTIONS = ['core', 'hospitals', 'practices', 'pharmacies', 'patients', 'administration', 'other'] as const
+export type Section = (typeof SECTIONS)[number]
+export const SECTION_LABEL: Record<Section, string> = {
+  core: 'Shared core', hospitals: 'Hospitals', practices: 'Practices', pharmacies: 'Pharmacies', patients: 'Patients', administration: 'Administration', other: 'Other',
+}
+/** The section a platform sits in; platforms saved before sections existed count as Other. */
+export const sectionOf = (p: { section?: string | null }): Section => (SECTIONS as readonly string[]).includes(p.section ?? '') ? (p.section as Section) : 'other'
+export type Platform = { id: string; name: string; kind: PlatformKind; section?: Section; summary: string; status: PlatformStatus; position: number; created_at: string }
 
 export const AREAS = ['identity_roles', 'consent', 'signing_keys', 'switchboard', 'audit', 'matching', 'api', 'ui', 'legal', 'security', 'other'] as const
 export type Area = (typeof AREAS)[number]
@@ -68,3 +75,10 @@ export function usePlatformFilter() {
   }, [])
   return [value, set] as const
 }
+
+export const GUIDE_KINDS = ['overview', 'features', 'users', 'workflow', 'how_used', 'limits'] as const
+export type GuideKind = (typeof GUIDE_KINDS)[number]
+export const GUIDE_LABEL: Record<GuideKind, string> = {
+  overview: 'What it is', features: 'What it has', users: 'Who uses it', workflow: 'Workflow', how_used: 'How it is used', limits: 'Limits and rules',
+}
+export type PGuide = { id: string; platform_id: string; kind: GuideKind; title: string; body: string; position: number; updated_at: string }

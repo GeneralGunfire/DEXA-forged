@@ -7,6 +7,7 @@ import { ago, TYPE_DOT } from '../databases/shared'
 import { Select } from '@/components/ui/select'
 import { cn } from '@/lib/utils'
 import { Empty, FormDialog, Part, RefusalHint } from '../work/FormDialog'
+import { Rich, Stats } from './Rich'
 import { PlatformPage, platformName, platformOptions } from './PlatformPage'
 import { PROGRESS_TYPES, usePlatformFilter, usePlatforms, type PEntry, type Platform, type ProgressType } from './shared'
 
@@ -27,6 +28,7 @@ export default function PlatformProgress() {
       reload={() => { platforms.reload(); entries.reload() }}
       action={<button type="button" className={btn} onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden="true" /> Add entry</button>}
     >
+      <Stats items={[['Entries', shown.length], ['Open errors', shown.filter((e) => e.type === 'Error').length - shown.filter((e) => e.type === 'Fix').length > 0 ? shown.filter((e) => e.type === 'Error').length - shown.filter((e) => e.type === 'Fix').length : 0, true], ['Decisions', shown.filter((e) => e.type === 'Decision').length], ['Fixes', shown.filter((e) => e.type === 'Fix').length]]} />
       <Part id="entries" title="Entries" count={shown.length} action={
         <Select className="w-40" aria-label="Filter by type" value={type} onChange={setType} options={[{ value: '', label: 'All types' }, ...PROGRESS_TYPES.map((t) => ({ value: t, label: t }))]} />
       }>
@@ -39,10 +41,10 @@ export default function PlatformProgress() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="break-words text-sm font-medium leading-snug">{e.title}</p>
-                  {e.detail ? <p className="mt-1 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">{e.detail}</p> : null}
+                  {e.detail ? <Rich text={e.detail} className="mt-1" /> : null}
                   <p className="mt-1 text-[11px] text-muted-foreground">{platformName(list, e.platform_id)}{e.author ? ` · ${e.author}` : ''}</p>
                 </div>
-                <time dateTime={e.happened_at} className="mt-0.5 shrink-0 text-[11px] text-muted-foreground">{ago(e.happened_at)}</time>
+                <time dateTime={e.happened_at} className="mt-0.5 shrink-0 text-[11px] text-muted-foreground">{new Date(e.happened_at).toLocaleTimeString('en-ZA', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Johannesburg' })} · {ago(e.happened_at)}</time>
                 <button type="button" className={cn(btnGhost, '!h-8 !px-2')} aria-label={`Edit ${e.title}`} onClick={() => setEditing(e)}><Pencil className="size-3.5" aria-hidden="true" /></button>
               </li>
             ))}

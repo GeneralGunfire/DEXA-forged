@@ -8,6 +8,7 @@ import { Note } from '@/components/ui/note'
 import { cn } from '@/lib/utils'
 import { Empty, FormDialog, Part, RefusalHint } from '../work/FormDialog'
 import { saveError } from '../work/shared'
+import { Rich, Stats } from './Rich'
 import { PlatformPage, platformName, platformOptions } from './PlatformPage'
 import { DECISION_STATUSES, FOR_WHOM, FOR_WHOM_LABEL, cap, usePlatformFilter, usePlatforms, type Dec, type DecKind, type ForWhom, type Platform } from './shared'
 
@@ -45,6 +46,9 @@ export default function PlatformDecisions({ mode }: { mode: 'decisions' | 'quest
       reload={() => { platforms.reload(); rows.reload() }}
       action={<button type="button" className={btn} onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden="true" /> {decisions ? 'Add decision' : 'Add question'}</button>}
     >
+      <Stats items={decisions
+        ? [['Decisions', shown.length], ['Provisional', shown.filter((d) => d.status === 'provisional').length], ['Agreed', shown.filter((d) => d.status === 'agreed').length], ['Superseded', shown.filter((d) => d.status === 'superseded').length]]
+        : [['Questions', shown.filter((d) => d.kind === 'question').length], ['Blockers', shown.filter((d) => d.kind === 'blocker').length, true], ['Open', open], ['Resolved', shown.filter((d) => d.status === 'resolved').length]]} />
       <Part id="list" title={decisions ? 'Decisions' : 'Questions and blockers'} count={shown.length} hint={decisions ? undefined : `${open} open. Blockers come first.`}>
         {shown.length === 0 ? <Empty>{decisions ? 'No decisions recorded yet.' : 'No questions or blockers recorded yet.'}</Empty> : (
           <ul className="divide-y divide-border border-y border-border">
@@ -59,8 +63,8 @@ export default function PlatformDecisions({ mode }: { mode: 'decisions' | 'quest
                         <span className="break-words">{d.title}</span>
                         {closed ? <span className={cn(chip, 'border-border font-normal text-muted-foreground')}>{cap(d.status)}</span> : null}
                       </p>
-                      {d.body ? <p className="mt-1.5 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">{d.body}</p> : null}
-                      {d.recommendation ? <p className="mt-1 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90"><b className="font-medium text-muted-foreground">Recommendation. </b>{d.recommendation}</p> : null}
+                      {d.body ? <Rich text={d.body} className="mt-2" /> : null}
+                      {d.recommendation ? <div className="mt-3 max-w-[72ch] rounded-md border border-border bg-secondary/40 px-3 py-2"><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Recommendation</p><Rich text={d.recommendation} className="mt-1" /></div> : null}
                       <p className="mt-1.5 text-[11px] text-muted-foreground">
                         {platformName(list, d.platform_id)}{d.for_whom ? ` · For ${FOR_WHOM_LABEL[d.for_whom]}` : ''} · {d.resolved_at ? `Resolved ${dateTimeLabel(d.resolved_at)}` : `Raised ${dateTimeLabel(d.created_at)}`}
                       </p>

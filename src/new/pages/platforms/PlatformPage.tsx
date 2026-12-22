@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/select'
 import { Loading } from '@/components/ui/loading'
 import { cn } from '@/lib/utils'
 import { Empty } from '../work/FormDialog'
-import type { Platform } from './shared'
+import { SECTION_LABEL, sectionOf, type Platform } from './shared'
 
 /** The frame every Platforms page shares: header, platform filter, refresh, and the "no platforms yet" state. */
 export function PlatformPage({ title, blurb, platforms, filter, setFilter, loading, error, reload, action, showFilter = true, allowEmpty = false, children }: {
@@ -25,7 +25,7 @@ export function PlatformPage({ title, blurb, platforms, filter, setFilter, loadi
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {showFilter && list.length > 0 ? (
-            <Select className="w-56" aria-label="Show platform" value={shown} onChange={setFilter} options={[{ value: '', label: 'All platforms' }, ...list.map((p) => ({ value: p.id, label: p.name }))]} />
+            <Select className="w-56" aria-label="Show platform" value={shown} onChange={setFilter} options={[{ value: '', label: 'All platforms' }, ...list.map((p) => ({ value: p.id, label: p.name, hint: SECTION_LABEL[sectionOf(p)] }))]} />
           ) : null}
           <button type="button" className={btn} onClick={reload} disabled={loading}><RefreshCw className={cn('size-4', loading && 'animate-spin')} aria-hidden="true" /> Refresh</button>
           {action}

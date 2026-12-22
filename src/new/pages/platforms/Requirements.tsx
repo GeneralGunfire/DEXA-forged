@@ -8,6 +8,7 @@ import { Note } from '@/components/ui/note'
 import { cn } from '@/lib/utils'
 import { Empty, FormDialog, Part, RefusalHint } from '../work/FormDialog'
 import { saveError } from '../work/shared'
+import { Rich, Stats } from './Rich'
 import { PlatformPage, platformName, platformOptions } from './PlatformPage'
 import { AREAS, AREA_LABEL, PRIORITIES, REQ_KINDS, REQ_STATUSES, cap, usePlatformFilter, usePlatforms, type Area, type Platform, type Priority, type Req, type ReqKind, type ReqStatus } from './shared'
 
@@ -46,6 +47,7 @@ export default function PlatformRequirements() {
       reload={() => { platforms.reload(); reqs.reload() }}
       action={<button type="button" className={btn} onClick={() => setEditing('new')}><Plus className="size-4" aria-hidden="true" /> Add requirement</button>}
     >
+      <Stats items={[['Requirements', shown.filter((r) => r.kind === 'requirement').length], ['Must have', shown.filter((r) => r.priority === 'must' && r.status !== 'dropped').length], ['Agreed', shown.filter((r) => r.status === 'agreed' || r.status === 'done').length], ['Risks', shown.filter((r) => r.kind === 'risk' && r.status !== 'dropped').length, true]]} />
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-52 max-w-sm flex-1">
           <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -66,7 +68,7 @@ export default function PlatformRequirements() {
                         <span className={cn(chip, PRIORITY_TONE[r.priority])}>{cap(r.priority)}</span>
                         <span className={cn('break-words', r.status === 'dropped' && 'line-through')}>{r.title}</span>
                       </p>
-                      {r.detail ? <p className="mt-1.5 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90">{r.detail}</p> : null}
+                      {r.detail ? <Rich text={r.detail} className="mt-2" /> : null}
                       <p className="mt-1.5 text-[11px] text-muted-foreground">{platformName(list, r.platform_id)}{r.source_note ? ` · ${r.source_note}` : ''}</p>
                     </div>
                     <div className="flex items-start gap-2">

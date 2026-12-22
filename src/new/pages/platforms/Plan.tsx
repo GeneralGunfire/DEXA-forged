@@ -8,6 +8,7 @@ import { Note } from '@/components/ui/note'
 import { cn } from '@/lib/utils'
 import { Empty, FormDialog, Part, RefusalHint, useCanEdit } from '../work/FormDialog'
 import { reorder, saveError } from '../work/shared'
+import { Rich, Stats } from './Rich'
 import { PlatformPage, platformName, platformOptions } from './PlatformPage'
 import { STAGE_STATUSES, STAGE_STATUS_LABEL, usePlatformFilter, usePlatforms, type Platform, type PStage, type StageStatus } from './shared'
 
@@ -56,8 +57,9 @@ export default function PlatformPlan() {
     >
       {groups.length === 0 ? <Empty>No stages planned yet. Add the first stage.</Empty> : (
         <div className="space-y-10">
+          <Stats items={(() => { const all = groups.flatMap((g) => g.list).filter((s) => s.status !== 'dropped'); return [['Stages', all.length], ['Done', all.filter((s) => s.status === 'done').length], ['In progress', all.filter((s) => s.status === 'in_progress').length], ['Blocked', all.filter((s) => s.status === 'blocked').length, true]] as [string, number, boolean?][] })()} />
           {groups.map(({ p, list: ss }) => (
-            <Part key={p.id} id={p.id} title={p.name} count={ss.length}>
+            <Part key={p.id} id={p.id} title={p.name} count={ss.length} hint={`${ss.filter((s) => s.status === 'done').length} of ${ss.filter((s) => s.status !== 'dropped').length} stages done`}>
               <ol className="divide-y divide-border border-y border-border">
                 {ss.map((s, i) => (
                   <li key={s.id} className={cn('grid gap-x-4 gap-y-2 px-1 py-4 md:grid-cols-[2rem_minmax(0,1fr)_14rem]', s.status === 'dropped' && 'opacity-60')}>
@@ -67,9 +69,9 @@ export default function PlatformPlan() {
                         <span aria-hidden="true" className={cn('size-2 rounded-full', DOT[s.status])} />
                         <span className={cn(s.status === 'dropped' && 'line-through')}>{s.title}</span>
                       </h3>
-                      {s.goal ? <p className="mt-1.5 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90"><b className="font-medium text-muted-foreground">Goal. </b>{s.goal}</p> : null}
-                      {s.done_when ? <p className="mt-1 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-foreground/90"><b className="font-medium text-muted-foreground">Done when. </b>{s.done_when}</p> : null}
-                      {s.notes ? <p className="mt-1 max-w-[72ch] whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground"><b className="font-medium">Notes. </b>{s.notes}</p> : null}
+                      {s.goal ? <div className="mt-2"><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Goal</p><Rich text={s.goal} /></div> : null}
+                      {s.done_when ? <div className="mt-2"><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">Done when</p><Rich text={s.done_when} /></div> : null}
+                      {s.notes ? <div className="mt-2 text-muted-foreground"><p className="text-[11px] font-medium uppercase tracking-[0.12em]">Notes</p><Rich text={s.notes} className="text-muted-foreground" /></div> : null}
                       {s.completed_at ? <p className="mt-1.5 text-[11px] text-muted-foreground">Completed {dateTimeLabel(s.completed_at)}</p> : null}
                       {msg?.id === s.id ? <Note>{msg.text}</Note> : null}
                     </div>

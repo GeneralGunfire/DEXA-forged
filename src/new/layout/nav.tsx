@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Briefcase, CalendarDays, Database, FileText, FolderOpen, Globe2, Image, Landmark, LayoutGrid,
-  ListChecks, MessageSquareHeart, Settings, Waypoints, Layers, HelpCircle, Scale, Gauge, Boxes, type LucideIcon,
+  ListChecks, MessageSquareHeart, Settings, Waypoints, Layers, HelpCircle, Scale, Gauge, Boxes, PackageCheck, type LucideIcon,
 } from 'lucide-react'
 
 export type NavLeaf = { label: string; to: string; icon: LucideIcon }
@@ -43,6 +43,7 @@ export const ALL_GROUPS: NavGroup[] = [
       { label: 'Open questions', to: '/new/platforms/questions', icon: HelpCircle },
       { label: 'Plan', to: '/new/platforms/plan', icon: Boxes },
       { label: 'Progress', to: '/new/platforms/progress', icon: Waypoints },
+      { label: 'Built platforms', to: '/new/platforms/built', icon: PackageCheck },
       { label: 'Documents', to: '/new/platforms/documents', icon: FolderOpen },
     ],
   },
