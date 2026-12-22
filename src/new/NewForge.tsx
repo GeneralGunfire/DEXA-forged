@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react'
+import { ActiveSessionProvider } from './lib/screenshare/active'
+import LiveOverlay from './pages/screenshare/LiveOverlay'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import NewLayout from './layout/NewLayout'
@@ -12,6 +14,9 @@ const Calendar = lazy(() => import('./pages/calendar/Calendar'))
 const Announcements = lazy(() => import('./pages/announcements/Announcements'))
 const Branding = lazy(() => import('./pages/branding/Branding'))
 const Feedback = lazy(() => import('./pages/feedback/Feedback'))
+const ScreenShare = lazy(() => import('./pages/screenshare/ScreenShare'))
+const ScreenShareSession = lazy(() => import('./pages/screenshare/Session'))
+const MindMaps = lazy(() => import('./pages/screenshare/MindMaps'))
 const Settings = lazy(() => import('./pages/settings/Settings'))
 const Databases = lazy(() => import('./pages/databases/Databases'))
 const DbRecord = lazy(() => import('./pages/databases/Record'))
@@ -30,13 +35,14 @@ const PlatformPlan = lazy(() => import('./pages/platforms/Plan'))
 const PlatformProgress = lazy(() => import('./pages/platforms/Progress'))
 const PlatformBuilt = lazy(() => import('./pages/platforms/Built'))
 const PlatformDocuments = lazy(() => import('./pages/platforms/Documents'))
-const BUILT = ['/new/platforms/documents', '/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
+const BUILT = ['/new/admin/screen-share', '/new/admin/mind-maps', '/new/platforms/documents', '/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
 
 export default function NewForge({ session }: { session: Session }) {
   const email = session.user.email ?? ''
   const raw = email.split('@')[0]
   const name = raw.charAt(0).toUpperCase() + raw.slice(1)
   return (
+    <ActiveSessionProvider>
     <Routes>
       <Route element={<NewLayout name={name} />}>
         <Route index element={<Home name={name} />} />
@@ -44,6 +50,9 @@ export default function NewForge({ session }: { session: Session }) {
         <Route path="admin/announcements" element={<Suspense fallback={<RouteLoading />}><Announcements /></Suspense>} />
         <Route path="admin/branding" element={<Suspense fallback={<RouteLoading />}><Branding /></Suspense>} />
         <Route path="admin/feedback" element={<Suspense fallback={<RouteLoading />}><Feedback /></Suspense>} />
+        <Route path="admin/screen-share" element={<Suspense fallback={<RouteLoading />}><ScreenShare /></Suspense>} />
+        <Route path="admin/screen-share/:id" element={<Suspense fallback={<RouteLoading />}><ScreenShareSession /></Suspense>} />
+        <Route path="admin/mind-maps" element={<Suspense fallback={<RouteLoading />}><MindMaps /></Suspense>} />
         <Route path="admin/settings" element={<Suspense fallback={<RouteLoading />}><Settings /></Suspense>} />
         <Route path="documentation/estate-overview" element={<Suspense fallback={<RouteLoading />}><Estate /></Suspense>} />
         <Route path="documentation/documents" element={<Suspense fallback={<RouteLoading />}><Documents /></Suspense>} />
@@ -68,5 +77,7 @@ export default function NewForge({ session }: { session: Session }) {
         <Route path="*" element={<Navigate to="/new" replace />} />
       </Route>
     </Routes>
+    <LiveOverlay />
+    </ActiveSessionProvider>
   )
 }

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/animated-sidebar'
 import { useProfile } from '../lib/profile'
 import { ALL_LEAVES, GROUPS } from './nav'
+import SessionBar from '../pages/screenshare/SessionBar'
 import './newforge.css'
 
 const RAIL = 'forged_nf_open'
@@ -122,6 +123,7 @@ export default function NewLayout({ name }: { name: string }) {
             <div className="h-5 w-px bg-border" />
             <p className="text-sm font-medium text-foreground">{title}</p>
           </header>
+          <SessionBar />
           <Outlet />
         </AnimatedSidebarInset>
       </AnimatedSidebarProvider>

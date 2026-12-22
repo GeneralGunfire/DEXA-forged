@@ -1,6 +1,6 @@
 import {
   Bell, BookOpen, Briefcase, CalendarDays, Database, FileText, FolderOpen, Globe2, Image, Landmark, LayoutGrid,
-  ListChecks, MessageSquareHeart, Settings, Waypoints, Layers, Scale, Gauge, Boxes, PackageCheck, type LucideIcon,
+  ListChecks, MessageSquareHeart, Settings, Waypoints, Monitor, Network, Layers, Scale, Gauge, Boxes, PackageCheck, type LucideIcon,
 } from 'lucide-react'
 
 export type NavLeaf = { label: string; to: string; icon: LucideIcon }
@@ -14,6 +14,8 @@ export const ALL_GROUPS: NavGroup[] = [
       { label: 'Announcements', to: '/new/admin/announcements', icon: Bell },
       { label: 'Branding', to: '/new/admin/branding', icon: Image },
       { label: 'Feedback', to: '/new/admin/feedback', icon: MessageSquareHeart },
+      { label: 'Screen share', to: '/new/admin/screen-share', icon: Monitor },
+      { label: 'Mind maps', to: '/new/admin/mind-maps', icon: Network },
       { label: 'Settings', to: '/new/admin/settings', icon: Settings },
     ],
   },
