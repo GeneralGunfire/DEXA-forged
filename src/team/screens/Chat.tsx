@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useNavigate, useParams } from 'react-router-dom'
 import {
   CalendarPlus, Check, CheckCheck, Copy, CornerUpLeft, Download, FileText, Link2, Mic, Paperclip, Pencil, Phone, PhoneIncoming,
-  PhoneMissed, PhoneOutgoing, Plus, Send, Square, Trash2, Video, X,
+  PhoneMissed, PhoneOutgoing, Plus, Send, Square, Trash2, Video, X, ThumbsUp, Heart, Laugh, CircleHelp,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import {
@@ -16,7 +16,9 @@ import { ForgedPicker, ScheduleCall, FORGED_URL } from './Forged'
 
 const FILES = 'forged-files'
 const MAX = 25 * 1024 * 1024
-const EMOJI = ['👍', '❤️', '😂', '😮', '🙏', '✅']
+const REACT = { like: ThumbsUp, love: Heart, done: CheckCheck, laugh: Laugh, ask: CircleHelp } as const
+type ReactKey = keyof typeof REACT
+const RIcon = ({ k, size = 16 }: { k: string; size?: number }) => { const I = REACT[k as ReactKey] ?? ThumbsUp; return <I size={size} /> }
 const urls = new Map<string, string>()
 export async function fileUrl(path: string) {
   const hit = urls.get(path); if (hit) return hit
@@ -167,7 +169,7 @@ export default function Chat() {
               {rx.length ? (
                 <div className={'rx' + (mineMsg ? ' mine' : '')}>
                   {Object.entries(rx.reduce<Record<string, string[]>>((a, r) => { (a[r.emoji] ??= []).push(r.user_id); return a }, {})).map(([e, who]) => (
-                    <button key={e} className={who.includes(me()) ? 'on' : ''} onClick={() => void react(m, e)}>{e} {who.length > 1 ? who.length : ''}</button>
+                    <button key={e} className={who.includes(me()) ? 'on' : ''} aria-label={e} onClick={() => void react(m, e)}><RIcon k={e} size={14} />{who.length > 1 ? <span>{who.length}</span> : null}</button>
                   ))}
                 </div>
               ) : null}
@@ -209,7 +211,7 @@ export default function Chat() {
 
       <Sheet open={!!menu} onClose={() => setMenu(null)}>
         {menu ? <>
-          <div className="emoji">{EMOJI.map((e) => <button key={e} onClick={() => { void react(menu, e); setMenu(null) }}>{e}</button>)}</div>
+          <div className="emoji">{(Object.keys(REACT) as ReactKey[]).map((k) => <button key={k} aria-label={k} onClick={() => { void react(menu, k); setMenu(null) }}><RIcon k={k} size={24} /></button>)}</div>
           <button className="row slim" onClick={() => { setReply(menu); setMenu(null); input.current?.focus() }}><CornerUpLeft size={20} /><span className="row-m"><b>Reply</b></span></button>
           {menu.body ? <button className="row slim" onClick={() => { void navigator.clipboard?.writeText(menu.body); toast('Copied'); setMenu(null) }}><Copy size={20} /><span className="row-m"><b>Copy text</b></span></button> : null}
           {menu.sender_id === me() && menu.kind === 'text' ? <button className="row slim" onClick={() => { setEditing(menu); setText(menu.body); setMenu(null); input.current?.focus() }}><Pencil size={20} /><span className="row-m"><b>Edit</b></span></button> : null}

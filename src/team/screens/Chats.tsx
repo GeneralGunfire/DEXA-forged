@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Check, MessageCirclePlus, Pin, Search, Users, VolumeX } from 'lucide-react'
+import { CalendarDays, Camera, Check, FileText, Link2, MessageCirclePlus, Mic, Phone, Pin, Search, Users, Video, VolumeX } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { convName, errText, me, otherId, preview, timeShort, toast, useStore, type Conv } from '../store'
 import { Avatar, Empty, Sheet, Top } from '../ui'
+import Permit from './Permit'
 
 export async function openDirect(other: string): Promise<string | null> {
   const { data, error } = await supabase.rpc('dx_open_direct', { p_other: other })
@@ -33,6 +34,7 @@ export default function Chats() {
   return (
     <>
       <Top title="Chats" right={<button className="ib" aria-label="New chat" onClick={() => setCompose(true)}><MessageCirclePlus size={22} /></button>} />
+      <Permit />
       <div className="search"><Search size={18} /><input placeholder="Search chats" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {list.length === 0 ? (
         <Empty icon={<MessageCirclePlus size={40} />} title={q ? 'No chats match' : 'No chats yet'} note={q ? undefined : 'Start a chat with someone on the team, or make a group.'}>
@@ -51,7 +53,7 @@ export default function Chats() {
                   <span className="row-m">
                     <span className="row-1"><b>{convName(c)}</b><small className={c.unread ? 'hot' : ''}>{c.last ? timeShort(c.last.created_at) : ''}</small></span>
                     <span className="row-2">
-                      <span className={t ? 'typing' : ''}>{t ? `${members[t[0]]?.name ?? 'Someone'} is typing…` : c.last ? `${c.last.sender_id === me() && c.last.kind !== 'system' ? 'You: ' : c.kind === 'group' && c.last.kind !== 'system' ? `${members[c.last.sender_id]?.name ?? ''}: ` : ''}${preview(c.last)}` : c.kind === 'group' ? 'New group' : 'Say hello'}</span>
+                      <span className={t ? 'typing' : ''}>{!t ? <KindIcon m={c.last} /> : null}{t ? `${members[t[0]]?.name ?? 'Someone'} is typing…` : c.last ? `${c.last.sender_id === me() && c.last.kind !== 'system' ? 'You: ' : c.kind === 'group' && c.last.kind !== 'system' ? `${members[c.last.sender_id]?.name ?? ''}: ` : ''}${preview(c.last)}` : c.kind === 'group' ? 'New group' : 'Say hello'}</span>
                       {p?.muted ? <VolumeX size={15} /> : null}{p?.pinned ? <Pin size={15} /> : null}
                       {c.unread ? <em>{c.unread}</em> : null}
                     </span>
@@ -67,6 +69,11 @@ export default function Chats() {
   )
 }
 const mine = (c: Conv) => c.people.find((p) => p.user_id === me())
+export function KindIcon({ m }: { m?: { kind: string; meta: Record<string, unknown>; deleted_at: string | null } }) {
+  if (!m || m.deleted_at) return null
+  const I = ({ image: Camera, video: Video, voice: Mic, file: FileText, link: Link2, event: CalendarDays, call: m.meta.media === 'video' ? Video : Phone } as Record<string, typeof Camera>)[m.kind]
+  return I ? <I size={15} className="ki" /> : null
+}
 
 function NewChat({ open, onClose }: { open: boolean; onClose: () => void }) {
   const nav = useNavigate()

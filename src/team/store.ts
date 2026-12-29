@@ -216,9 +216,9 @@ function notifyMessage(m: Msg) {
 export const convName = (c: Conv) => c.kind === 'group' ? c.title : s.members[otherId(c)]?.name ?? 'Chat'
 export const otherId = (c: Conv) => c.people.find((p) => p.user_id !== me())?.user_id ?? ''
 export const preview = (m: Msg) => m.deleted_at ? 'Message deleted' : ({
-  image: '📷 Photo', video: '🎬 Video', voice: '🎤 Voice note', file: `📄 ${m.file_name ?? 'File'}`,
-  call: m.meta.media === 'video' ? '📹 Video call' : '📞 Voice call', link: `🔗 ${(m.meta.title as string) ?? 'Forged link'}`,
-  event: `🗓 ${(m.meta.title as string) ?? 'Scheduled call'}`,
+  image: m.body || 'Photo', video: m.body || 'Video', voice: 'Voice note', file: m.file_name ?? 'File',
+  call: m.meta.media === 'video' ? 'Video call' : 'Voice call', link: (m.meta.title as string) ?? 'Forged link',
+  event: `Scheduled call: ${(m.meta.title as string) ?? ''}`,
 } as Record<string, string>)[m.kind] ?? (m.kind === 'system' ? `${s.members[m.sender_id]?.name ?? 'Someone'} ${m.body}` : m.body)
 
 export const timeShort = (iso: string) => {
