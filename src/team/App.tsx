@@ -117,7 +117,10 @@ export default function App() {
   }, [uid])
 
   if (!ready) return <div className="splash"><img src="./mark.svg" alt="" /></div>
-  if (!session) return <Login />
+  if (!session) {
+    if (!window.DexaNative && /\/team\/?/.test(window.location.pathname)) { window.location.replace('/login?to=team'); return null }
+    return <Login />
+  }
   if (blocked) return (
     <div className="login"><div className="login-in"><h1>DEXA Team</h1><p className="err">{blocked}</p>
       <button className="btn" onClick={() => { setBlocked(null); void supabase.auth.signOut({ scope: 'local' }) }}>Sign out</button></div></div>

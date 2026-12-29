@@ -56,7 +56,7 @@ function ForgedApp() {
         <Route path="/" element={<Navigate to={session ? '/new' : '/login'} replace />} />
         {/* the old landing page, kept but not linked from anywhere */}
         <Route path="/welcome" element={<Landing signedIn={!!session} />} />
-        <Route path="/login" element={session ? <Navigate to="/new" replace /> : <Suspense fallback={null}><Login /></Suspense>} />
+        <Route path="/login" element={session ? (new URLSearchParams(window.location.search).get('to') === 'team' ? <ToTeam /> : <Navigate to="/new" replace />) : <Suspense fallback={null}><Login /></Suspense>} />
         <Route path="/new/*" element={session ? <Suspense fallback={null}><NewForge session={session} /></Suspense> : signIn} />
         <Route path="/app/*" element={session ? <OldApp /> : signIn} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -74,4 +74,10 @@ export default function App() {
       </Routes>
     </BrowserRouter>
   )
+}
+
+/** Already signed in and asked for DEXA Team: go straight there. */
+function ToTeam() {
+  window.location.replace('/team/')
+  return null
 }

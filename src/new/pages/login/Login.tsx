@@ -1,5 +1,5 @@
 import { useState, type CSSProperties, type FormEvent } from 'react'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, LayoutGrid, Phone } from 'lucide-react'
 import { setRemember, supabase } from '../../../lib/supabase'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Note } from '@/components/ui/note'
@@ -22,6 +22,13 @@ export default function Login() {
   const [notice, setNotice] = useState<string | null>(null)
   const [info, setInfo] = useState(false)
   const [busy, setBusy] = useState(false)
+  // where to go after signing in: the Forged workspace, or DEXA Team (chat and calls, in the browser)
+  const [to, setTo] = useState<'forged' | 'team'>(() => {
+    const q = new URLSearchParams(window.location.search).get('to')
+    if (q === 'team' || q === 'forged') return q
+    try { return localStorage.getItem('forged_login_to') === 'team' ? 'team' : 'forged' } catch { return 'forged' }
+  })
+  const pick = (v: 'forged' | 'team') => { setTo(v); try { localStorage.setItem('forged_login_to', v) } catch { /* private mode */ } }
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -32,6 +39,7 @@ export default function Login() {
     try {
       setRemember(keep)
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+      if (!error && to === 'team') { window.location.assign('/team/'); return }
       if (error) {
         setPassword('')
         setNotice(
@@ -56,9 +64,20 @@ export default function Login() {
           <div className="w-full max-w-[22rem]">
             <img src="/dexa-logo-navy.png" alt="DEXA" style={{ height: 'clamp(16px, 2.6vh, 20px)', width: 'auto' }} className="mb-[4.5vh] invert brightness-0" />
             <p className={kicker}>Internal workspace</p>
-            <h1 style={{ fontSize: 'clamp(2.1rem, 7vh, 3.6rem)' }} className="mt-[1.6vh] font-semibold uppercase leading-[0.92] tracking-tighter">DEXA<br />Forged</h1>
+            <h1 style={{ fontSize: 'clamp(2.1rem, 7vh, 3.6rem)' }} className="mt-[1.6vh] font-semibold uppercase leading-[0.92] tracking-tighter">DEXA<br />{to === 'team' ? 'Team' : 'Forged'}</h1>
+            <p className="mt-[1.4vh] text-sm text-muted-foreground">{to === 'team' ? 'Chat, voice and video calls. Works in the browser, no app needed.' : 'Records, documents, calendar and work.'}</p>
 
-            <form onSubmit={onSubmit} noValidate className="mt-[5vh]">
+            <div role="radiogroup" aria-label="Sign in to" className="mt-[4vh] grid grid-cols-2 gap-1 rounded-full border border-border p-1">
+              {([['forged', 'Forged', LayoutGrid], ['team', 'Calls & chat', Phone]] as const).map(([v, label, Icon]) => (
+                <button key={v} type="button" role="radio" aria-checked={to === v} onClick={() => pick(v)}
+                  style={to === v ? { background: '#fafafa', color: '#171717' } : undefined}
+                  className={cn('flex h-9 items-center justify-center gap-2 rounded-full text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors', to === v ? '' : 'text-muted-foreground hover:text-foreground')}>
+                  <Icon className="size-3.5" aria-hidden="true" />{label}
+                </button>
+              ))}
+            </div>
+
+            <form onSubmit={onSubmit} noValidate className="mt-[4vh]">
               <label className={kicker} htmlFor="lg-email">Email</label>
               <input id="lg-email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email"
                 style={underline} className={cn(input, 'mb-[3vh]')} placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -78,7 +97,7 @@ export default function Login() {
               <button type="submit" disabled={busy}
                 style={{ background: '#fafafa', color: '#171717' }}
                 className="mt-[3.6vh] h-11 w-full rounded-full text-xs font-semibold uppercase tracking-[0.22em] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
-                {busy ? 'Signing in…' : 'Sign in'}
+                {busy ? 'Signing in…' : to === 'team' ? 'Sign in to calls & chat' : 'Sign in'}
               </button>
               {notice ? <Note ok={info}>{notice}</Note> : null}
             </form>
