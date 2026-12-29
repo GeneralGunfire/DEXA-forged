@@ -1,0 +1,10 @@
+<resources>
+  <color name="black">#000000</color>
+  <color name="bg">#0F0F0F</color>
+  <style name="App" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@drawable/splash</item>
+    <item name="android:statusBarColor">@color/bg</item>
+    <item name="android:navigationBarColor">#171717</item>
+    <item name="android:colorAccent">#3b82f6</item>
+  </style>
+</resources>

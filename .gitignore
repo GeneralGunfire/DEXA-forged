@@ -17,3 +17,10 @@ assets/promo/
 forged-log-queue.jsonl
 screenshots/
 ad-assets/
+
+dist-app
+android/build
+*.apk
+*.jks
+dist-team
+android-team/build

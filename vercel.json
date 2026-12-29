@@ -41,9 +41,38 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/team/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(self), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' https://*.supabase.co; worker-src 'self' blob:; manifest-src 'self'; connect-src 'self' https://jtvrvgqlgburffagfxru.supabase.co wss://jtvrvgqlgburffagfxru.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/team",
+      "destination": "/team/index.html"
+    },
+    {
+      "source": "/team/",
+      "destination": "/team/index.html"
+    },
     {
       "source": "/((?!assets/|.*\\..*).*)",
       "destination": "/index.html"
