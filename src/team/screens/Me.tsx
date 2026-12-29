@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bell, Camera, LogOut } from 'lucide-react'
+import { Camera, LogOut, Mic } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { errText, loadMembers, me, toast, useStore } from '../store'
 import { Avatar, Top } from '../ui'
@@ -23,7 +23,6 @@ export default function Me() {
   const [phone, setPhone] = useState('')
   const [bio, setBio] = useState('')
   const [busy, setBusy] = useState(false)
-  const [notif, setNotif] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'denied')
   const pick = useRef<HTMLInputElement>(null)
   useEffect(() => { if (m) { setStatus(m.status); setPhone(m.phone); setBio(m.bio) } }, [m?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!m) return <Top title="You" />
@@ -75,9 +74,7 @@ export default function Me() {
         <label className="lbl">About you</label>
         <textarea className="field" rows={3} value={bio} maxLength={300} onChange={(e) => setBio(e.target.value)} />
         <button className="btn primary big" disabled={!dirty || busy} onClick={save}>{busy ? 'Saving…' : 'Save'}</button>
-        {!window.DexaNative && typeof Notification !== 'undefined' && notif !== 'granted' ? (
-          <button className="row slim" onClick={async () => setNotif(await Notification.requestPermission())}><Bell size={20} /><span className="row-m"><b>Allow notifications</b><small>For messages and calls while the app is in the background</small></span></button>
-        ) : null}
+        <button className="row slim" onClick={() => window.dispatchEvent(new Event('dexa-setup'))}><Mic size={20} /><span className="row-m"><b>Microphone, camera and notifications</b><small>Check or allow access</small></span></button>
         <button className="row slim danger" onClick={() => void supabase.auth.signOut({ scope: 'local' })}><LogOut size={20} /><span className="row-m"><b>Sign out</b><small>Only on this phone</small></span></button>
       </section>
     </>

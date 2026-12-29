@@ -13,6 +13,7 @@ import Member from './screens/Member'
 import Me from './screens/Me'
 import CallScreen, { CallBar } from './screens/CallScreen'
 import Incoming from './screens/Incoming'
+import { Setup, setupNeeded } from './screens/Permit'
 
 function Tabs() {
   const { pathname } = useLocation()
@@ -45,6 +46,8 @@ function Shell() {
   const toastText = useStore((s) => s.toast)
   const setupMissing = useStore((s) => s.setupMissing)
   const showCall = call.call && !call.minimised
+  const [setup, setSetup] = useState(setupNeeded)
+  useEffect(() => { const open = () => setSetup(true); window.addEventListener('dexa-setup', open); return () => window.removeEventListener('dexa-setup', open) }, [])
   const mainRef = useRef<HTMLElement>(null)
   useEffect(() => { mainRef.current?.scrollTo(0, 0) }, [pathname])
 
@@ -76,6 +79,7 @@ function Shell() {
       <Tabs />
       {showCall ? <CallScreen /> : null}
       {incoming && !call.call ? <Incoming call={incoming} /> : null}
+      {setup && !call.call && !incoming ? <Setup onDone={() => setSetup(false)} /> : null}
       {toastText ? <p className="toast" role="status">{toastText}</p> : null}
     </div>
   )

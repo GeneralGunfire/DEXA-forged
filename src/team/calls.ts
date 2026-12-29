@@ -33,13 +33,15 @@ let audioCtx: AudioContext | null = null
 async function getMedia(video: boolean, facing: 'user' | 'environment' = 'user') {
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser cannot use the microphone or camera.')
   try {
-    return await navigator.mediaDevices.getUserMedia({
+    const s = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       video: video ? { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } } : false,
     })
+    try { localStorage.setItem('dexa_media_ok', '1') } catch { /* private mode */ }
+    return s
   } catch (e) {
     const n = (e as DOMException).name
-    if (n === 'NotAllowedError') throw new Error(video ? 'Allow the camera and microphone to make video calls.' : 'Allow the microphone to make calls.')
+    if (n === 'NotAllowedError') { window.dispatchEvent(new Event('dexa-setup')); throw new Error(video ? 'The camera or microphone is blocked. See the steps to allow it.' : 'The microphone is blocked. See the steps to allow it.') }
     if (n === 'NotFoundError') throw new Error(video ? 'No camera or microphone was found.' : 'No microphone was found.')
     throw e
   }

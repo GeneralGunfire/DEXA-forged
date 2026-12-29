@@ -34,7 +34,7 @@ export default function Chats() {
   return (
     <>
       <Top title="Chats" right={<button className="ib" aria-label="New chat" onClick={() => setCompose(true)}><MessageCirclePlus size={22} /></button>} />
-      <Permit />
+      <Permit onOpen={() => window.dispatchEvent(new Event('dexa-setup'))} />
       <div className="search"><Search size={18} /><input placeholder="Search chats" value={q} onChange={(e) => setQ(e.target.value)} /></div>
       {list.length === 0 ? (
         <Empty icon={<MessageCirclePlus size={40} />} title={q ? 'No chats match' : 'No chats yet'} note={q ? undefined : 'Start a chat with someone on the team, or make a group.'}>
