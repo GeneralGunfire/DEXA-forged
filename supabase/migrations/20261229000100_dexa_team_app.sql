@@ -269,3 +269,8 @@ create policy "dexa send" on realtime.messages for insert to authenticated with 
     realtime.topic() = 'dexa:presence'
     or (realtime.topic() like 'dexa:call:%' and exists (select 1 from public.dx_calls c
          where c.id::text = substr(realtime.topic(), length('dexa:call:') + 1) and public.dx_in(c.conversation_id)))));
+
+-- tighten who can call the helper functions (applied as a second step on 29 Dec)
+revoke all on function public.dx_active(), public.dx_in(uuid) from public, anon;
+grant execute on function public.dx_active(), public.dx_in(uuid) to authenticated;
+revoke all on function public.dx_touch_conv() from public, anon, authenticated;
