@@ -35,7 +35,8 @@ const PlatformPlan = lazy(() => import('./pages/platforms/Plan'))
 const PlatformProgress = lazy(() => import('./pages/platforms/Progress'))
 const PlatformBuilt = lazy(() => import('./pages/platforms/Built'))
 const PlatformDocuments = lazy(() => import('./pages/platforms/Documents'))
-const BUILT = ['/new/admin/screen-share', '/new/admin/mind-maps', '/new/platforms/documents', '/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
+const PlatformSystemMap = lazy(() => import('./pages/platforms/SystemMap'))
+const BUILT = ['/new/platforms/system-map', '/new/admin/screen-share', '/new/admin/mind-maps', '/new/platforms/documents', '/new/platforms/built', '/new/platforms/overview', '/new/platforms/requirements', '/new/platforms/decisions', '/new/platforms/plan', '/new/platforms/progress', '/new/work/plan', '/new/work/progress', '/new/work/estate', '/new/documentation/documents', '/new/documentation/reports', '/new/documentation/estate-overview', '/new/documentation/databases', '/new/admin/calendar', '/new/admin/announcements', '/new/admin/branding', '/new/admin/feedback', '/new/admin/settings']
 
 export default function NewForge({ session }: { session: Session }) {
   const email = session.user.email ?? ''
@@ -71,6 +72,7 @@ export default function NewForge({ session }: { session: Session }) {
         <Route path="platforms/documents" element={<Suspense fallback={<RouteLoading />}><PlatformDocuments /></Suspense>} />
         <Route path="platforms/plan" element={<Suspense fallback={<RouteLoading />}><PlatformPlan /></Suspense>} />
         <Route path="platforms/progress" element={<Suspense fallback={<RouteLoading />}><PlatformProgress /></Suspense>} />
+        <Route path="platforms/system-map" element={<Suspense fallback={<RouteLoading />}><PlatformSystemMap /></Suspense>} />
         {ALL_LEAVES.filter((l) => !BUILT.includes(l.to)).map((l) => (
           <Route key={l.to} path={l.to.replace('/new/', '')} element={<ComingSoon />} />
         ))}

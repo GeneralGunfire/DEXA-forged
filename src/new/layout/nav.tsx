@@ -45,6 +45,7 @@ export const ALL_GROUPS: NavGroup[] = [
       { label: 'Plan', to: '/new/platforms/plan', icon: Boxes },
       { label: 'Progress', to: '/new/platforms/progress', icon: Waypoints },
       { label: 'Built platforms', to: '/new/platforms/built', icon: PackageCheck },
+      { label: 'System map', to: '/new/platforms/system-map', icon: Network },
       { label: 'Documents', to: '/new/platforms/documents', icon: FolderOpen },
     ],
   },
